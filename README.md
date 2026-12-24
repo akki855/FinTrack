@@ -1,4 +1,4 @@
-# 💰 Spendly — Full-Stack Finance Web Application
+<!-- # 💰 Spendly — Full-Stack Finance Web Application
 
 Spendly is a full-stack personal finance web application that helps users track income and expenses, visualize spending patterns, and export financial reports. Built with a React frontend and a Node.js/Express backend, it features secure JWT authentication, interactive charts, and Excel report generation.
 
@@ -211,4 +211,51 @@ Passionate about Full-Stack Development and UI/UX
 
 ## 📄 License
 
-This project is open-source and available for learning, research, and academic purposes.
+This project is open-source and available for learning, research, and academic purposes. -->
+
+# FinTrack – Personal Finance Manager
+
+A full-stack personal finance management application built to help users manage their income and expenses.
+
+## Project Overview
+
+FinTrack provides a centralized platform for tracking financial transactions, managing income and expenses, and viewing financial information through a dashboard.
+
+## Technology Stack
+
+**Frontend**
+- React.js
+- Vite
+- Tailwind CSS
+- Axios
+- Recharts
+
+**Backend**
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+
+**Other Tools**
+- Git and GitHub
+- XLSX for Excel file handling
+
+## Project Structure
+
+```text
+FinTrack/
+├── backend/
+├── frontend/
+│   └── expense-tracker/
+├── .gitignore
+└── README.md
+```
+
+## Project Status
+
+Currently being customized and improved as a personal portfolio project.
+
+## Author
+
+Ankit Kumar Gupta

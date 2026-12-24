@@ -1,7 +1,8 @@
 {
-  "name": "expense-tracker",
+  "name": "fintrack-frontend",
   "private": true,
   "version": "0.0.0",
+  "description": "A smart personal finance and expense management application.",
   "type": "module",
   "scripts": {
     "dev": "vite",

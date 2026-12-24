@@ -1,5 +1,5 @@
 {
-  "name": "expense-tracker-backend",
+  "name": "fintrack-backend",
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
@@ -7,9 +7,9 @@
     "dev": "nodemon server.js"
   },
   "keywords": [],
-  "author": "",
+  "author": " Ankit Kumar Gupta",
   "license": "ISC",
-  "description": "",
+  "description":  "Backend API for FinTrack personal finance management system.",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
