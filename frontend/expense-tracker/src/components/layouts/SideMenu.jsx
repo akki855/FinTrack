@@ -1,19 +1,99 @@
+// import React, { useContext } from 'react';
+// import { SideMenuData } from '../../utils/data';
+// import { useNavigate } from 'react-router-dom';
+// import { UserContext } from '../../context/userContext';
+
+// const SideMenu = ({ activeMenu, onMenuClick }) => {
+//   const { user, clearUser } = useContext(UserContext);
+//   const navigate = useNavigate();
+
+//   const handleClick = (route) => {
+//     if (route === "/logout") {
+//       handleLogout();
+//       return;
+//     }
+//     navigate(route);
+//     // Close mobile menu if onMenuClick prop is provided
+//     if (onMenuClick) {
+//       onMenuClick();
+//     }
+//   };
+
+//   const handleLogout = () => {
+//     localStorage.clear();
+//     clearUser();
+//     navigate("/login");
+//   };
+
+//   return (
+//     <div className="w-64 h-screen bg-white border-r border-gray-200/50 p-5 sticky top-0 z-20">
+//       <div className="flex flex-col items-center justify-center mb-8 pt-16">
+//         {user?.profileImageUrl && (
+//           <img
+//             src={user?.profileImageUrl}
+//             alt="Profile Image"
+//             className="w-32 h-32 bg-slate-400 rounded-full object-cover"
+//           />
+//         )}
+//         <h5 className="text-gray-950 font-medium leading-6 mt-2">
+//           {user?.fullName || ""}
+//         </h5>
+//       </div>
+
+//       <div className="flex flex-col">
+//         {SideMenuData && SideMenuData.map((item, index) => (
+//           <button
+//             key={`menu_${index}`}
+//             className={`w-full flex items-center gap-4 text-[15px] ${
+//               activeMenu === item.label ? "text-white bg-[#875cf5]" : "text-gray-700 hover:bg-gray-100"
+//             } py-3 px-6 rounded-lg mb-2 transition-colors duration-200`}
+//             onClick={() => handleClick(item.path)}
+//           >
+//             {item.icon && <item.icon className="text-xl" />}
+//             <span>{item.label}</span>
+//           </button>
+//         ))}
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default SideMenu;
+
+
+
+
+
 import React, { useContext } from 'react';
 import { SideMenuData } from '../../utils/data';
 import { useNavigate } from 'react-router-dom';
 import { UserContext } from '../../context/userContext';
+import { LuUserRound } from 'react-icons/lu';
 
 const SideMenu = ({ activeMenu, onMenuClick }) => {
   const { user, clearUser } = useContext(UserContext);
   const navigate = useNavigate();
+
+  const getInitials = (name) => {
+    if (!name) return "U";
+
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase();
+  };
 
   const handleClick = (route) => {
     if (route === "/logout") {
       handleLogout();
       return;
     }
+
     navigate(route);
-    // Close mobile menu if onMenuClick prop is provided
+
     if (onMenuClick) {
       onMenuClick();
     }
@@ -27,25 +107,47 @@ const SideMenu = ({ activeMenu, onMenuClick }) => {
 
   return (
     <div className="w-64 h-screen bg-white border-r border-gray-200/50 p-5 sticky top-0 z-20">
-      <div className="flex flex-col items-center justify-center mb-8 pt-16">
-        {user?.profileImageUrl && (
+
+      {/* Profile Section */}
+      <div className="flex flex-col items-center justify-center mb-8 pt-10">
+
+        {user?.profileImageUrl ? (
           <img
-            src={user?.profileImageUrl}
-            alt="Profile Image"
-            className="w-32 h-32 bg-slate-400 rounded-full object-cover"
+            src={user.profileImageUrl}
+            alt="Profile"
+            className="w-24 h-24 rounded-full object-cover border-4 border-indigo-100 shadow-md"
           />
+        ) : (
+          <div className="w-24 h-24 rounded-full bg-indigo-100 flex items-center justify-center border-4 border-indigo-50 shadow-md">
+            {user?.fullName ? (
+              <span className="text-3xl font-bold text-indigo-700">
+                {getInitials(user.fullName)}
+              </span>
+            ) : (
+              <LuUserRound className="text-4xl text-indigo-600" />
+            )}
+          </div>
         )}
-        <h5 className="text-gray-950 font-medium leading-6 mt-2">
-          {user?.fullName || ""}
+
+        <h5 className="text-gray-950 font-semibold text-base mt-3 text-center">
+          {user?.fullName || "User"}
         </h5>
+
+        <p className="text-xs text-gray-500 mt-1">
+          Personal Finance Manager
+        </p>
+
       </div>
 
+      {/* Navigation Menu */}
       <div className="flex flex-col">
         {SideMenuData && SideMenuData.map((item, index) => (
           <button
             key={`menu_${index}`}
             className={`w-full flex items-center gap-4 text-[15px] ${
-              activeMenu === item.label ? "text-white bg-[#875cf5]" : "text-gray-700 hover:bg-gray-100"
+              activeMenu === item.label
+                ? "text-white bg-[#875cf5]"
+                : "text-gray-700 hover:bg-gray-100"
             } py-3 px-6 rounded-lg mb-2 transition-colors duration-200`}
             onClick={() => handleClick(item.path)}
           >
@@ -54,6 +156,7 @@ const SideMenu = ({ activeMenu, onMenuClick }) => {
           </button>
         ))}
       </div>
+
     </div>
   );
 };
