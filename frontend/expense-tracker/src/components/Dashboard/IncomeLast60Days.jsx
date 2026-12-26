@@ -1,95 +1,164 @@
+const EMPTY = [];
 import React, { useMemo } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { addThousandSeparators } from '../../utils/helper';
 
+    const CustomTooltip = ({ active, payload }) => {
+        if (active && payload && payload.length) {
+            return (
+                <div
+                    className="p-3 rounded-lg shadow-lg border"
+                    style={{
+                        backgroundColor: 'var(--card-bg)',
+                        borderColor: 'var(--border-color)',
+                        color: 'var(--text-primary)'
+                    }}
+                >
+                    <p className="text-sm font-medium">
+                        {payload[0].name}
+                    </p>
+
+                    <p className="text-sm font-bold text-green-500">
+                        ₹{addThousandSeparators(payload[0].value)}
+                    </p>
+                </div>
+            );
+        }
+
+        return null;
+    };
+
 const COLORS = ['#10b981', '#0ea5e9', '#f59e0b', '#a855f7', '#ef4444', '#6366f1'];
 
 const IncomeLast60Days = ({ income }) => {
-  const transactions = Array.isArray(income?.transactions) ? income.transactions : [];
-  const totalIncome = income?.total ?? transactions.reduce((sum, txn) => sum + (txn.amount || 0), 0);
+    const transactions = Array.isArray(income?.transactions)
+        ? income.transactions
+        : EMPTY;
 
-  const pieData = useMemo(() => {
-    if (transactions.length === 0) return [];
+    const totalIncome = income?.total ??
+        transactions.reduce((sum, txn) => sum + (txn.amount || 0), 0);
 
-    const grouped = transactions.reduce((acc, txn) => {
-      const key = txn.source || 'Other';
-      acc[key] = (acc[key] || 0) + (txn.amount || 0);
-      return acc;
-    }, {});
+    const pieData = useMemo(() => {
+        if (transactions.length === 0) return [];
 
-    return Object.entries(grouped).map(([name, value]) => ({ name, value }));
-  }, [transactions]);
+        const grouped = transactions.reduce((acc, txn) => {
+            const key = txn.source || 'Other';
+            acc[key] = (acc[key] || 0) + (txn.amount || 0);
+            return acc;
+        }, Object.create(null));
 
-  const CustomTooltip = ({ active, payload }) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-white p-3 rounded-lg shadow-lg border border-gray-200">
-          <p className="text-sm font-medium text-gray-800">{payload[0].name}</p>
-          <p className="text-sm font-bold text-gray-900">${addThousandSeparators(payload[0].value)}</p>
-        </div>
-      );
-    }
-    return null;
-  };
+        return Object.entries(grouped).map(([name, value]) => ({
+            name,
+            value
+        }));
+    }, [transactions]);
 
-  const renderCenterContent = () => (
-    <g>
-      <text x="50%" y="44%" fill="#666" textAnchor="middle" fontSize="13" fontWeight="500">
-        Income (60d)
-      </text>
-      <text x="50%" y="58%" fill="#1f2937" textAnchor="middle" fontSize="24" fontWeight="bold">
-        ${addThousandSeparators(totalIncome)}
-      </text>
-    </g>
-  );
 
-  return (
-    <div className="card p-6">
-      <h5 className="text-lg font-semibold mb-6">Income (Last 60 Days)</h5>
 
-      {pieData.length === 0 ? (
-        <p className="text-center text-gray-500 py-8">No income recorded in the last 60 days</p>
-      ) : (
-        <>
-          <div className="flex flex-col items-center justify-center">
-            <ResponsiveContainer width="100%" height={240}>
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={58}
-                  outerRadius={95}
-                  paddingAngle={2}
-                  dataKey="value"
+    const renderCenterContent = () => (
+        <g>
+            <text
+                x="50%"
+                y="44%"
+                fill="var(--text-secondary)"
+                textAnchor="middle"
+                fontSize="13"
+                fontWeight="500"
+            >
+                Income (60d)
+            </text>
+
+            <text
+                x="50%"
+                y="58%"
+                fill="var(--text-primary)"
+                textAnchor="middle"
+                fontSize="16"
+                fontWeight="bold"
+            >
+                ₹{addThousandSeparators(totalIncome)}
+            </text>
+        </g>
+    );
+
+    return (
+        <div className="card p-6">
+            <h5 className="text-lg font-semibold mb-6">
+                Income (Last 60 Days)
+            </h5>
+
+            {pieData.length === 0 ? (
+                <p
+                    className="text-center py-8"
+                    style={{ color: 'var(--text-secondary)' }}
                 >
-                  {pieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip content={<CustomTooltip />} />
-                {renderCenterContent()}
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+                    No income recorded in the last 60 days
+                </p>
+            ) : (
+                <>
+                    <div className="flex flex-col items-center justify-center">
+                        <ResponsiveContainer width="100%" height={240}>
+                            <PieChart>
+                                <Pie
+                                    data={pieData}
+                                    cx="50%"
+                                    cy="50%"
+                                    innerRadius={68}
+                                    outerRadius={95}
+                                    paddingAngle={2}
+                                    dataKey="value"
+                                >
+                                    {pieData.map((entry, index) => (
+                                        <Cell
+                                            key={`cell-${index}`}
+                                            fill={COLORS[index % COLORS.length]}
+                                        />
+                                    ))}
+                                </Pie>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-6 px-4">
-            {pieData.map((item, index) => (
-              <div key={item.name} className="flex items-center gap-2">
-                <span
-                  className="w-4 h-4 rounded-full"
-                  style={{ backgroundColor: COLORS[index % COLORS.length] }}
-                ></span>
-                <span className="text-sm font-medium text-gray-700">
-                  {item.name}: <span style={{ color: COLORS[index % COLORS.length] }} className="font-bold">${addThousandSeparators(item.value)}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
+                                <Tooltip content={<CustomTooltip />} />
+
+                                {renderCenterContent()}
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </div>
+
+                    <div className="mt-8 flex flex-wrap justify-center gap-6 px-4">
+                        {pieData.map((item, index) => (
+                            <div
+                                key={item.name}
+                                className="flex items-center gap-2"
+                            >
+                                <span
+                                    className="w-4 h-4 rounded-full"
+                                    style={{
+                                        backgroundColor: COLORS[index % COLORS.length]
+                                    }}
+                                />
+
+                                <span
+                                    className="text-sm font-medium"
+                                    style={{ color: 'var(--text-primary)' }}
+                                >
+                                    {item.name}:{' '}
+                                    <span
+                                        className="font-bold"
+                                        style={{
+                                            color: COLORS[index % COLORS.length]
+                                        }}
+                                    >
+                                        ₹{addThousandSeparators(item.value)}
+                                    </span>
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </>
+            )}
+        </div>
+    );
 };
 
 export default IncomeLast60Days;
+
+// export default IncomeLast60Days;

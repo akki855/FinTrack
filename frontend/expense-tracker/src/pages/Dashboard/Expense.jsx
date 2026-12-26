@@ -1,7 +1,7 @@
 import React from 'react';
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import ExpenseOverview from '../../components/Dashboard/ExpenseOverview';
-import ExpensesList from '../../components/Dashboard/ExpensesList';
+import TransactionHistory from '../../components/Dashboard/TransactionHistory';
 import Input from '../../components/Inputs/Input';
 import { useUserAuth } from '../../hooks/useUserAuth';
 import axiosInstance from '../../utils/axiosInstance';
@@ -16,7 +16,7 @@ function Expense() {
   const [formData, setFormData] = React.useState({
     category: '',
     amount: '',
-    date: new Date().toISOString().split('T')[0],
+    date: new Date(Date.now()+19800000).toISOString().split('T')[0],
     icon: '',
   });
   const [error, setError] = React.useState('');
@@ -28,7 +28,7 @@ function Expense() {
       const response = await axiosInstance.get(API_PATHS.EXPENSE.GET_ALL_EXPENSE);
       setExpenses(response?.data?.expenses || []);
     } catch (err) {
-      console.error('Failed to fetch expense list:', err);
+      setError(err.response?.data?.message || 'Could not load transactions.');
     } finally {
       setLoading(false);
     }
@@ -42,7 +42,7 @@ function Expense() {
     setFormData({
       category: '',
       amount: '',
-      date: new Date().toISOString().split('T')[0],
+      date: new Date(Date.now()+19800000).toISOString().split('T')[0],
       icon: '',
     });
     setError('');
@@ -66,12 +66,11 @@ function Expense() {
         icon: formData.icon || undefined,
       });
 
+      resetForm();
       await fetchExpenses();
       setShowAddModal(false);
-      resetForm();
     } catch (err) {
-      console.error('Failed to add expense:', err);
-      setError('Could not add expense. Please try again.');
+      setError(err.response?.data?.message || 'Could not add expense. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -92,23 +91,17 @@ function Expense() {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      console.error('Failed to download expense report:', err);
-      setError('Could not download expense report.');
+      setError(err.response?.data?.message || 'Could not download expense report.');
     }
   };
-
-  const expenseSummary = React.useMemo(
-    () => ({ transactions: expenses, total: expenses.reduce((sum, item) => sum + (item.amount || 0), 0) }),
-    [expenses]
-  );
 
   return (
     <DashboardLayout activeMenu="Expense">
       <div className="w-full py-8">
         <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Expenses</h1>
-            <p className="text-sm text-gray-500 mt-1">Track your spending, download reports, and add new expenses.</p>
+            <h1 className="text-3xl font-bold theme-text">Expenses</h1>
+            <p className="text-sm theme-muted mt-1">Track your spending, download reports, and add new expenses.</p>
           </div>
           <button
             type="button"
@@ -119,20 +112,17 @@ function Expense() {
           </button>
         </div>
 
+        {!showAddModal && error && <p role="alert" className="mb-3">{error}</p>}
         <div className="grid grid-cols-1 gap-6">
-          <ExpenseOverview expenses={expenses} loading={loading} onAddExpense={() => setShowAddModal(true)} />
-          <ExpensesList
-            expenses={expenseSummary.transactions}
-            onDownload={handleDownloadExpense}
-            hideSeeAll
-          />
+          <ExpenseOverview expenses={expenses} loading={loading} />
+          <TransactionHistory kind="expense" items={expenses} setItems={setExpenses} loading={loading} onDownload={handleDownloadExpense} />
         </div>
 
         {showAddModal && (
           <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 backdrop-blur-sm">
             <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-gray-200 p-6 relative">
               <button
-                className="absolute top-3 right-3 text-gray-500 hover:text-gray-800"
+                className="absolute top-3 right-3 theme-muted hover:text-gray-800"
                 onClick={() => {
                   setShowAddModal(false);
                   resetForm();
@@ -142,8 +132,8 @@ function Expense() {
                 ×
               </button>
 
-              <h3 className="text-xl font-semibold text-gray-900 mb-1">Add Expense</h3>
-              <p className="text-sm text-gray-500 mb-4">Log a new expense to keep your overview up to date.</p>
+              <h3 className="text-xl font-semibold theme-text mb-1">Add Expense</h3>
+              <p className="text-sm theme-muted mb-4">Log a new expense to keep your overview up to date.</p>
 
               <form onSubmit={handleAddExpense} className="space-y-4">
                 <div>
@@ -177,7 +167,7 @@ function Expense() {
                 <Input
                   label="Amount"
                   placeholder="e.g., 120"
-                  type="number"
+                  type="number" min="0.01" step="0.01"
                   value={formData.amount}
                   onChange={(e) => setFormData((prev) => ({ ...prev, amount: e.target.value }))}
                 />

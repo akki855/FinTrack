@@ -1,6 +1,6 @@
 import { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { UserContext } from "../context/userContext";
+import { UserContext } from "../context/accountContext";
 import { API_PATHS } from "../utils/apiPaths";
 import axiosInstance from "../utils/axiosInstance";
 
@@ -19,8 +19,7 @@ export const useUserAuth = () => {
                 if (isMounted && response?.data) {
                     updateUser(response.data);
                 }
-            } catch (error) {
-                console.error("Failed to fetch user info:", error);
+            } catch {
                 if (isMounted) {
                     clearUser();
                     navigate("/login");
@@ -29,8 +28,6 @@ export const useUserAuth = () => {
         };
 
         fetchUserInfo();
-
-
 
         return () => {
             isMounted = false;

@@ -1,8 +1,9 @@
+import { useLocation } from 'react-router-dom';
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+
 import DashboardLayout from '../../components/layouts/DashboardLayout';
 import IncomeOverview from '../../components/Dashboard/IncomeOverview';
-import IncomeList from '../../components/Dashboard/IncomeList';
+import TransactionHistory from '../../components/Dashboard/TransactionHistory';
 import Input from '../../components/Inputs/Input';
 import { useUserAuth } from '../../hooks/useUserAuth';
 import axiosInstance from '../../utils/axiosInstance';
@@ -10,15 +11,16 @@ import { API_PATHS } from '../../utils/apiPaths';
 
 function Income() {
   useUserAuth();
-  const navigate = useNavigate();
+  
   const [incomes, setIncomes] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
-  const [showAddModal, setShowAddModal] = React.useState(false);
+  const location=useLocation();
+  const [showAddModal, setShowAddModal] = React.useState(Boolean(location.state?.add));
   const [saving, setSaving] = React.useState(false);
   const [formData, setFormData] = React.useState({
     source: '',
     amount: '',
-    date: new Date().toISOString().split('T')[0],
+    date: new Date(Date.now()+19800000).toISOString().split('T')[0],
     icon: '',
   });
   const [error, setError] = React.useState('');
@@ -30,7 +32,7 @@ function Income() {
       const response = await axiosInstance.get(API_PATHS.INCOME.GET_ALL_INCOME);
       setIncomes(response?.data?.incomes || []);
     } catch (err) {
-      console.error('Failed to fetch income list:', err);
+      setError(err.response?.data?.message || 'Could not load transactions.');
     } finally {
       setLoading(false);
     }
@@ -44,7 +46,7 @@ function Income() {
     setFormData({
       source: '',
       amount: '',
-      date: new Date().toISOString().split('T')[0],
+      date: new Date(Date.now()+19800000).toISOString().split('T')[0],
       icon: '',
     });
     setError('');
@@ -68,12 +70,11 @@ function Income() {
         icon: formData.icon || undefined,
       });
 
+      resetForm();
       await fetchIncome();
       setShowAddModal(false);
-      resetForm();
     } catch (err) {
-      console.error('Failed to add income:', err);
-      setError('Could not add income. Please try again.');
+      setError(err.response?.data?.message || 'Could not add income. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -94,39 +95,29 @@ function Income() {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      console.error('Failed to download income report:', err);
-      setError('Could not download income report.');
+      setError(err.response?.data?.message || 'Could not download income report.');
     }
   };
-
-  const recentIncomeSummary = React.useMemo(
-    () => ({ transactions: incomes, total: incomes.reduce((sum, item) => sum + (item.amount || 0), 0) }),
-    [incomes]
-  );
 
   return (
     <DashboardLayout activeMenu="Income">
       <div className="w-full py-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Income</h1>
-          <p className="text-sm text-gray-500 mt-1">Monitor how your earnings evolve and explore recent income sources.</p>
+          <h1 className="text-3xl font-bold theme-text">Income</h1>
+          <p className="text-sm theme-muted mt-1">Monitor how your earnings evolve and explore recent income sources.</p>
         </div>
 
+        {!showAddModal && error && <p role="alert" className="mb-3">{error}</p>}
         <div className="grid grid-cols-1 gap-6">
           <IncomeOverview incomes={incomes} loading={loading} onAddIncome={() => setShowAddModal(true)} />
-          <IncomeList
-            income={recentIncomeSummary}
-            onSeeMore={() => navigate('/income')}
-            onDownload={handleDownloadIncome}
-            hideSeeAll
-          />
+          <TransactionHistory kind="income" items={incomes} setItems={setIncomes} loading={loading} onDownload={handleDownloadIncome} />
         </div>
 
         {showAddModal && (
           <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/30 backdrop-blur-sm">
             <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl border border-gray-200 p-6 relative">
               <button
-                className="absolute top-3 right-3 text-gray-500 hover:text-gray-800"
+                className="absolute top-3 right-3 theme-muted hover:text-gray-800"
                 onClick={() => {
                   setShowAddModal(false);
                   resetForm();
@@ -136,8 +127,8 @@ function Income() {
                 ×
               </button>
 
-              <h3 className="text-xl font-semibold text-gray-900 mb-1">Add Income</h3>
-              <p className="text-sm text-gray-500 mb-4">Log a new earning to keep your overview up to date.</p>
+              <h3 className="text-xl font-semibold theme-text mb-1">Add Income</h3>
+              <p className="text-sm theme-muted mb-4">Log a new earning to keep your overview up to date.</p>
 
               <form onSubmit={handleAddIncome} className="space-y-4">
                 <div>
@@ -171,7 +162,7 @@ function Income() {
                 <Input
                   label="Amount"
                   placeholder="e.g., 1200"
-                  type="number"
+                  type="number" min="0.01" step="0.01"
                   value={formData.amount}
                   onChange={(e) => setFormData((prev) => ({ ...prev, amount: e.target.value }))}
                 />

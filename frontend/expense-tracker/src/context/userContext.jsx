@@ -1,16 +1,14 @@
-import React ,{ createContext, useState } from 'react';
+import React ,{ useState } from 'react';
 
-export const UserContext = createContext();
+import { UserContext } from './accountContext';
 
 export const UserProvider = ({ children }) => {
     const [user, setUser] = useState(null);
 
-    // Function to update user information
     const updateUser = (userData) => {
         setUser(userData);
     };
 
-    // Function to clear user information (e.g., on logout)
     const clearUser = () => {
         setUser(null);
     };

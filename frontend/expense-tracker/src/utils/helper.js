@@ -4,14 +4,14 @@ export const validateEmail = (email) => {
 };
 
 export const formatCurrency = (amount) => {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'INR',
   }).format(amount);
 };
 
 export const formatDate = (date) => {
-  return new Date(date).toLocaleDateString('en-US', {
+  return new Date(date).toLocaleDateString('en-IN', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -33,16 +33,9 @@ export const getInitials = (fullName) => {
   return initials;
 };
 
-export const addThousandSeparators = (number) => {
-  if (number == null || isNaN(number)) return "";
-
-  const parts = number.toString().split(".");
-  const integerPart = parts[0];
-  const fractionalPart = parts[1];
-
-  const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  
-  return fractionalPart ? `${formattedInteger}.${fractionalPart}` : formattedInteger;
+export const addThousandSeparators = value => {
+  if(value == null || !Number.isFinite(Number(value))) return '';
+  return Number(value).toLocaleString('en-IN',{maximumFractionDigits:2});
 };
 
 // Icon mapping for different categories and sources
@@ -69,7 +62,7 @@ export const getCategoryIcon = (category, type) => {
       'gifts': '🎁',
       'other': '💰',
     };
-    return categoryMap[category?.toLowerCase()] || '💸';
+    return Object.hasOwn(categoryMap,category?.toLowerCase()) && categoryMap[category?.toLowerCase()] || '💸';
   } else {
     const sourceMap = {
       'salary': '💼',
@@ -87,6 +80,6 @@ export const getCategoryIcon = (category, type) => {
       'side hustle': '🚀',
       'other': '💰',
     };
-    return sourceMap[category?.toLowerCase()] || '💵';
+    return Object.hasOwn(sourceMap,category?.toLowerCase()) && sourceMap[category?.toLowerCase()] || '💵';
   }
 };            

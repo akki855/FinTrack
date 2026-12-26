@@ -26,34 +26,11 @@ axiosInstance.interceptors.request.use(
 
 // Adding a response interceptor to handle responses globally
 
-axiosInstance.interceptors.response.use(
-    (response) => {
-        return response;    
-    },
-    (error) => {
-        if (error.response) {
-           
-            if (error.response.status === 401) {
-               window.location.href = '/login'; // Redirect to login on 401 Unauthorized
-            }else if (error.response.status === 500) {
-                console.error('Server error:', error.response.data);
-            }
-        }
-        else if(error.code === 'ECONNABORTED'){
-            console.error('Request timeout. Please try again.', error.message);
-        }
-        return Promise.reject(error);
+axiosInstance.interceptors.response.use(response=>response,error=>{
+    if(error.response?.status===401 && error.config?.headers?.Authorization==='Bearer '+localStorage.getItem('token')){
+        localStorage.removeItem('token');
+        window.location.replace('/login');
     }
-);
-
-
-
-
-
-
-
-
-
-
-
+    return Promise.reject(error);
+});
 export default axiosInstance;

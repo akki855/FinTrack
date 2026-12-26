@@ -1,53 +1,44 @@
-require("dotenv").config();
-const express = require("express");
-const cors = require("cors");
-const path = require("path");
-const connectDB = require("./config/db");
-const authRoutes = require("./routes/authRoutes");
-const incomeRoutes = require("./routes/incomeRoutes");
-const expenseRoutes = require("./routes/expenseRoutes");
-const dashboardRoutes = require("./routes/dashboardRoutes");
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const path = require('node:path');
+const connectDB = require('./config/db');
 
 const app = express();
+app.disable('x-powered-by');
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use('/api', (req,res,next) => {
+  res.set('Cache-Control','no-store');
+  next();
+});
+app.use('/api/v1/auth',require('./routes/authRoutes'));
+app.use('/api/v1/income',require('./routes/incomeRoutes'));
+app.use('/api/v1/expense',require('./routes/expenseRoutes'));
+app.use('/api/v1/dashboard',require('./routes/dashboardRoutes'));
 
-// Middleware to handle CORS
+// Support existing profile URLs. New profile photos are small JPEG thumbnails.
+app.use('/uploads',express.static(path.join(__dirname,'uploads'),{
+  setHeaders(res) {
+    res.setHeader('X-Content-Type-Options','nosniff');
+    res.setHeader('Content-Security-Policy',"default-src 'none'; sandbox");
+  }
+}));
+app.use((err,req,res,next)=>{
+  if (res.headersSent) return next(err);
+  if (err.type==='entity.parse.failed') return res.status(400).json({message:'Invalid JSON payload.'});
+  if (err.status===413) return res.status(413).json({message:'Request is too large.'});
+  res.status(500).json({message:'Unable to process the request.'});
+});
 
-app.use(
-    cors( {
-        origin: process.env.CLIENT_URL || "*",
-        methods: ["GET", "POST", "PUT", "DELETE"],
-        allowedHeaders: ["Content-Type", "Authorization"],
-
-    }
-    ));
-
-    app.use(express.json());
-    app.use(express.urlencoded({ extended: false }));
-
-    // Handle invalid JSON payloads gracefully
-    app.use((err, req, res, next) => {
-        if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
-            return res.status(400).json({ message: 'Invalid JSON payload' });
-        }
-        next(err);
-    });
-
-     connectDB();
-    
-     app.use("/api/v1/auth",authRoutes);
-     app.use("/api/v1/income",incomeRoutes);
-    app.use("/api/v1/expense",expenseRoutes);
-    app.use("/api/v1/dashboard",dashboardRoutes);
-
-// Serve uploads folder 
-
-    app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
-
-
-
-
-    const PORT = process.env.PORT || 8000;
-    app.listen(PORT, () => {
-        console.log(`Server is running on port ${PORT}`);
-    });
+if (require.main === module) {
+  if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) throw Error('Set MONGODB_URI and JWT_SECRET in backend/.env.');
+  const port = process.env.PORT || 8000;
+  connectDB().then(()=>app.listen(port,()=>console.log('FinTrack API listening on port '+port)));
+}
+module.exports=app;

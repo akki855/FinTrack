@@ -1,261 +1,81 @@
-<!-- # 💰 Spendly — Full-Stack Finance Web Application
+# FinTrack
 
-Spendly is a full-stack personal finance web application that helps users track income and expenses, visualize spending patterns, and export financial reports. Built with a React frontend and a Node.js/Express backend, it features secure JWT authentication, interactive charts, and Excel report generation.
+A personal finance app for tracking spending in Indian rupees. Record a payment, see how it changes your budget and export a monthly statement. Recurring bills stay separate from actual expenses until you mark them paid.
 
----
+![FinTrack dashboard with sample data](docs/dashboard.png)
 
-## ✨ Features
+## What you can do
 
-### 🔐 Authentication
-- User registration and login
-- JWT token-based authentication
-- Protected routes with automatic redirect for unauthenticated users
-- Profile photo upload
+- **Transactions** — Search by label or amount, filter by inclusive date range, sort, edit and delete. Income and Expense pages show ten records at a time. Download all exports the full list.
+- **Dashboard** — Compare total income and expenses, see the five latest transactions and review 30-day spending and 60-day income.
+- **Budget** — Set a monthly cap and limits for individual categories. The most recent plan carries forward. Warnings appear at 70%, 90% and 100%.
+- **Bills and EMIs** — Create one-time or recurring reminders. Mark paid records an expense for the oldest unpaid installment. It does not transfer money. Later changes to that expense do not rewrite the bill history.
+- **Reports** — Choose a month, download an Excel workbook with three sheets or use Print / Save PDF.
+- **Account** — Update your photo and name, change your password and save a single-use recovery code. Password changes invalidate existing sessions.
+- **Optional services** — Ask FinTrack uses Gemini to interpret typed questions. The server calculates answers from your records. Quick questions work without Gemini. Brevo sends verification codes and selected alerts to verified recipients.
 
-### 📊 Dashboard
-- Financial overview with interactive charts
-- Income and expense tracking
-- Recent transactions feed
-- Last 30/60-day analytics
+## Stack
 
-### 📁 Reports
-- Download income reports as Excel (.xlsx)
-- Download expense reports as Excel (.xlsx)
-- Data visualization powered by Recharts
+| Layer | Tools |
+| --- | --- |
+| Interface | React 19, Vite, React Router, Tailwind CSS, Recharts |
+| API | Node.js, Express 5, JWT, bcryptjs |
+| Storage | MongoDB, Mongoose |
+| Reports | ExcelJS, SheetJS, browser printing |
 
----
+## Run locally
 
-## 🛠️ Tech Stack
+Use Node.js 22.12+ or 24 with npm. Use MongoDB Atlas or a MongoDB replica set for the transactional Mark paid operation. Run these PowerShell commands from the repository root. Keep your existing environment files if you already configured FinTrack.
 
-### Frontend (`/frontend/expense-tracker`)
-| Technology | Purpose |
-|---|---|
-| **React 19** | UI framework |
-| **Vite** (rolldown-vite) | Build tool & dev server |
-| **Tailwind CSS v4** | Utility-first styling |
-| **React Router v7** | Client-side routing |
-| **Recharts** | Data visualization / charts |
-| **Axios** | HTTP client for API calls |
-| **React Hot Toast** | Toast notifications |
-| **React Icons** | Icon library |
-| **Emoji Picker React** | Emoji selection for categories |
-| **Moment.js** | Date formatting |
+### API
 
-### Backend (`/backend`)
-| Technology | Purpose |
-|---|---|
-| **Node.js + Express 5** | REST API server |
-| **MongoDB + Mongoose** | Database & ODM |
-| **JSON Web Token (JWT)** | Authentication |
-| **bcryptjs** | Password hashing |
-| **Multer** | File/image upload handling |
-| **xlsx (SheetJS)** | Excel report generation |
-| **CORS** | Cross-origin request handling |
-| **dotenv** | Environment variable management |
-
----
-
-## 📸 Screenshots
-
-| Page | Preview |
-|---|---|
-| **Sign In** | <img width="1916" height="847" alt="Sign In Page" src="https://github.com/user-attachments/assets/32b6bdc2-b433-457f-be50-7c7710efaa1a" /> |
-| **Sign Up** | <img width="1850" height="841" alt="Sign Up Page" src="https://github.com/user-attachments/assets/46551d68-7ba5-4cba-9a93-ae0023ef33c0" /> |
-| **Dashboard** | <img width="1920" height="1937" alt="Dashboard" src="https://github.com/user-attachments/assets/3637870e-5885-40f1-8672-b4330917fb41" /> |
-| **Expenses** | <img width="1920" height="1345" alt="Expense Page" src="https://github.com/user-attachments/assets/76f2aa6b-c7a3-4ea7-8ae1-057c3d4b500b" /> |
-| **Income** | <img width="1920" height="1340" alt="Income Page" src="https://github.com/user-attachments/assets/7c32e9a9-8f04-442e-9f09-9e5e7f2852e3" /> |
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js (v20.19+ recommended)
-- MongoDB instance (local or Atlas)
-
-### 1. Clone the repository
-```bash
-git clone https://github.com/Osagani31/Spendly.git
-
+```powershell
+Set-Location backend
+npm ci
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-### 2. Backend setup
-```bash
-cd backend
-npm install
-```
-Create a `.env` file in the `backend` directory:
-```env
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-PORT=8000
-```
-Start the backend server:
-```bash
-npm start
-```
+Set MONGODB_URI in backend/.env to your database connection string. For a new setup, use the generated random value as JWT_SECRET. Keep that value private and stable. Leave optional settings empty to use FinTrack without external services. Start the API with `npm run dev`.
 
-### 3. Frontend setup
-```bash
-cd frontend/expense-tracker
-npm install
+### Web app
+
+In another terminal, starting at the repository root:
+
+```powershell
+Set-Location frontend/expense-tracker
+npm ci
 npm run dev
 ```
-The app will be available at **http://localhost:5173**
 
----
+Open [FinTrack](http://localhost:5173). Create a test account and store the recovery code privately. If using a different port or host, set CLIENT_URL to the exact browser origin and VITE_API_BASE_URL to the API origin without a trailing slash.
 
-## 📦 Available Scripts (Frontend)
+## Configuration
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start development server with HMR |
-| `npm run build` | Create optimized production build in `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint |
+| Setting | Location | Purpose |
+| --- | --- | --- |
+| MONGODB_URI, JWT_SECRET | Backend | Database and authentication |
+| PORT, CLIENT_URL | Backend | API port and allowed frontend origin |
+| BREVO_API_KEY, BREVO_SENDER_EMAIL | Backend | Transactional email with a verified sender |
+| GEMINI_API_KEY | Backend | Typed questions and opt-in budget tips |
+| VITE_API_BASE_URL | Frontend | Public API origin, defaults to http://localhost:8000 |
 
----
+Never commit .env files. Browser settings are public. Typed questions are sent to Google. Keep private information out of questions. Budget tips send spending status and a category threshold flag. Email delivery uses Brevo and includes the recipient and message contents.
 
-## 🔗 API Endpoints
+## Checks
 
-### Authentication
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/v1/auth/register` | Register a new user |
-| POST | `/api/v1/auth/login` | Log in an existing user |
-| GET | `/api/v1/auth/getUser` | Get current authenticated user |
-| POST | `/api/v1/auth/upload-image` | Upload profile photo |
-
-### Income
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/v1/income/get` | Get all income entries |
-| POST | `/api/v1/income/add` | Add a new income entry |
-| DELETE | `/api/v1/income/:id` | Delete an income entry |
-| GET | `/api/v1/income/download-excel` | Download income report as Excel |
-
-### Expense
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/v1/expense/get` | Get all expense entries |
-| POST | `/api/v1/expense/add` | Add a new expense entry |
-| DELETE | `/api/v1/expense/:id` | Delete an expense entry |
-| GET | `/api/v1/expense/download-excel` | Download expense report as Excel |
-
-### Dashboard
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/v1/dashboard` | Get aggregated dashboard data |
-
----
-
-## 🧩 Project Structure (Frontend Components)
-
-**Layout**
-- `Navbar` — Top navigation bar
-- `SideMenu` — Sidebar navigation
-- `AuthLayout` — Layout for auth pages
-- `DashboardLayout` — Layout for dashboard pages
-
-**Cards**
-- `InfoCard` — Displays financial summary info
-- `TransactionInfoCard` — Displays individual transaction details
-- `CharAvatar` — User avatar with initials
-
-**Dashboard**
-- `ExpenseOverview` / `IncomeOverview` — Category summaries
-- `FinanceOverview` — Combined financial overview
-- `ExpensesList` / `IncomeList` — Transaction lists
-- `RecentTransactions` — Latest activity feed
-- `Last30DaysExpenses` / `IncomeLast60Days` — Trend charts
-
----
-
-## 🔒 Authentication Flow
-1. User signs up or logs in via the auth pages
-2. Backend verifies credentials and returns a JWT token
-3. Token is stored client-side via `UserContext`
-4. Token is attached to every API request through an Axios interceptor
-5. Protected routes redirect unauthenticated users back to login
-
----
-
-## 🗺️ Routing
-| Route | Description |
-|---|---|
-| `/auth/login` | Login page |
-| `/auth/signup` | Registration page |
-| `/dashboard` | Main dashboard |
-| `/dashboard/income` | Income management page |
-| `/dashboard/expense` | Expense management page |
-
----
-
-## 🚧 Project Status
-- 🌐 **Deployment:** Coming Soon
-
-**Planned enhancements:**
-- Advanced analytics & charts
-- Export reports in multiple formats
-- Improved UI/UX and performance optimizations
-
----
-
-## 👩‍💻 Author
-
-**Osagani Perera**
-Third-Year Computer Science Undergraduate
-Passionate about Full-Stack Development and UI/UX
-
----
-
-## 📄 License
-
-This project is open-source and available for learning, research, and academic purposes. -->
-
-# FinTrack – Personal Finance Manager
-
-A full-stack personal finance management application built to help users manage their income and expenses.
-
-## Project Overview
-
-FinTrack provides a centralized platform for tracking financial transactions, managing income and expenses, and viewing financial information through a dashboard.
-
-## Technology Stack
-
-**Frontend**
-- React.js
-- Vite
-- Tailwind CSS
-- Axios
-- Recharts
-
-**Backend**
-- Node.js
-- Express.js
-- MongoDB
-- Mongoose
-- JWT Authentication
-
-**Other Tools**
-- Git and GitHub
-- XLSX for Excel file handling
-
-## Project Structure
-
-```text
-FinTrack/
-├── backend/
-├── frontend/
-│   └── expense-tracker/
-├── .gitignore
-└── README.md
+```powershell
+npm --prefix backend test
+npm --prefix frontend/expense-tracker run lint
+npm --prefix frontend/expense-tracker run build
 ```
 
-## Project Status
+The backend tests use sample records and local HTTP requests. See [review notes](docs/REVIEW.md) for remaining integration checks.
 
-Currently being customized and improved as a personal portfolio project.
+## Deployment
 
-## Author
+Build the web app from frontend/expense-tracker and serve dist with a single-page fallback to index.html. Set VITE_API_BASE_URL before the build. Run the API as one persistent Node process from backend with `npm start`. Set CLIENT_URL to the HTTPS frontend origin. The alert scanner uses a one-minute interval and requires a running process. A sleeping instance can miss a scheduled alert. The backend Vercel config inherited from the project does not provide a persistent scheduler.
 
-Ankit Kumar Gupta
+## Credits
+
+FinTrack is maintained by Ankit Kumar Gupta. The original project materials identify [Spendly by Osagani Perera](https://github.com/Osagani31/Spendly) as the starting point. Retain upstream attribution and check the original usage terms before publishing.

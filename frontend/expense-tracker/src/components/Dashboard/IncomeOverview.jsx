@@ -1,3 +1,4 @@
+const EMPTY = [];
 import React, { useMemo } from 'react';
 import {
   BarChart,
@@ -13,18 +14,31 @@ import moment from 'moment';
 import { LuPlus } from 'react-icons/lu';
 import { addThousandSeparators } from '../../utils/helper';
 
+  const CustomTooltip = ({ active, payload }) => {
+    if (active && payload && payload.length) {
+      const { date, amount } = payload[0].payload;
+      return (
+        <div className="theme-card p-3 rounded-lg shadow-lg border border-gray-200">
+          <p className="text-xs theme-muted">{date}</p>
+          <p className="text-sm font-bold theme-text">₹{addThousandSeparators(amount)}</p>
+        </div>
+      );
+    }
+    return null;
+  };
+
 const IncomeOverview = ({ incomes, loading = false, onAddIncome }) => {
-  const incomeArray = Array.isArray(incomes) ? incomes : [];
+  const incomeArray = Array.isArray(incomes) ? incomes : EMPTY;
 
   const { chartData, totalIncome, maxAmount } = useMemo(() => {
     const byDate = incomeArray.reduce((acc, income) => {
-      const date = moment(income.date);
+      const date = moment.utc(income.date).utcOffset(330);
       if (!date.isValid()) return acc;
 
       const key = date.format('YYYY-MM-DD');
       acc[key] = (acc[key] || 0) + (income.amount || 0);
       return acc;
-    }, {});
+    }, Object.create(null));
 
     const sorted = Object.entries(byDate)
       .map(([key, amount]) => ({ key, amount }))
@@ -36,7 +50,7 @@ const IncomeOverview = ({ incomes, loading = false, onAddIncome }) => {
       amount: Number((item.amount || 0).toFixed(2)),
     }));
 
-    const total = incomeArray.reduce((sum, item) => sum + (item.amount || 0), 0);
+    const total = data.reduce((sum, item) => sum + (item.amount || 0), 0);
     const max = data.reduce((m, item) => Math.max(m, item.amount), 0);
 
     return { chartData: data, totalIncome: total, maxAmount: max };
@@ -48,32 +62,21 @@ const IncomeOverview = ({ incomes, loading = false, onAddIncome }) => {
     }
   };
 
-  const CustomTooltip = ({ active, payload }) => {
-    if (active && payload && payload.length) {
-      const { date, amount } = payload[0].payload;
-      return (
-        <div className="bg-white p-3 rounded-lg shadow-lg border border-gray-200">
-          <p className="text-xs text-gray-500">{date}</p>
-          <p className="text-sm font-bold text-purple-600">${addThousandSeparators(amount)}</p>
-        </div>
-      );
-    }
-    return null;
-  };
+
 
   const chartMax = Math.max(1000, Math.ceil((maxAmount || 0) / 500) * 500);
 
   return (
     <div className="card p-6">
-      <div className="flex items-start justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row items-start justify-between gap-4 mb-6">
         <div>
           <h5 className="text-lg font-semibold">Income Overview</h5>
-          <p className="text-sm text-gray-500 mt-1">Track your earnings over time and analyze your income trends.</p>
+          <p className="text-sm theme-muted mt-1">Track your earnings over time and analyze your income trends.</p>
         </div>
         <button
           type="button"
           onClick={handleAddIncome}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-500 rounded-lg shadow-md shadow-purple-500/30 hover:shadow-lg hover:shadow-purple-500/40 transition"
+          className="inline-flex shrink-0 items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-gradient-to-r from-purple-600 to-violet-500 rounded-lg shadow-md shadow-purple-500/30 hover:shadow-lg hover:shadow-purple-500/40 transition"
         >
           <LuPlus className="text-base" />
           Add Income
@@ -81,19 +84,19 @@ const IncomeOverview = ({ incomes, loading = false, onAddIncome }) => {
       </div>
 
       {loading ? (
-        <div className="h-64 rounded-xl bg-gray-50 border border-dashed border-gray-200 animate-pulse" />
+        <div className="h-64 rounded-xl theme-bg border border-dashed border-gray-200 animate-pulse" />
       ) : chartData.length === 0 ? (
-        <div className="h-64 flex items-center justify-center text-gray-500 text-sm bg-gray-50 rounded-xl border border-dashed border-gray-200">
+        <div className="h-64 flex items-center justify-center theme-muted text-sm theme-bg rounded-xl border border-dashed border-gray-200">
           No income data yet. Add your first income to see the trend.
         </div>
       ) : (
         <>
           <div className="flex items-center justify-between mb-4">
-            <div className="text-sm text-gray-600">
-              Showing the most recent {chartData.length} days with income
+            <div className="text-sm theme-muted">
+              Latest income dates ({chartData.length})
             </div>
-            <div className="text-sm font-semibold text-purple-600">
-              Total: ${addThousandSeparators(totalIncome)}
+            <div className="text-sm font-semibold theme-text">
+              Total shown: ₹{addThousandSeparators(totalIncome)}
             </div>
           </div>
 
@@ -110,24 +113,24 @@ const IncomeOverview = ({ incomes, loading = false, onAddIncome }) => {
                 </linearGradient>
               </defs>
 
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f0f5" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border-color)" />
               <XAxis
                 dataKey="date"
-                tick={{ fontSize: 12, fill: '#6b7280' }}
+                tick={{ fontSize: 12, fill: 'var(--text-secondary)' }}
                 axisLine={false}
                 tickLine={false}
-                interval={0}
+                interval="preserveStartEnd" minTickGap={18}
                 angle={-15}
                 height={40}
               />
               <YAxis
-                tick={{ fontSize: 12, fill: '#6b7280' }}
+                tick={{ fontSize: 12, fill: 'var(--text-secondary)' }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(value) => `$${addThousandSeparators(value)}`}
+                tickFormatter={(value) => `₹${addThousandSeparators(value)}`}
                 domain={[0, chartMax]}
               />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f5f3ff' }} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(139,92,246,0.14)' }} />
               <Bar dataKey="amount" radius={[10, 10, 0, 0]} barSize={36}>
                 {chartData.map((entry, index) => (
                   <Cell

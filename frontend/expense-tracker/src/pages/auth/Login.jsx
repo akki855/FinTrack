@@ -1,114 +1,114 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Link } from 'react-router-dom';
+import { SaveCode, ResetForm } from './Recovery';
+import { useContext, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../components/layouts/AuthLayout';
 import Input from '../../components/Inputs/Input';
+
 import { validateEmail } from '../../utils/helper';
 import axiosInstance from '../../utils/axiosInstance';
 import { API_PATHS } from '../../utils/apiPaths';
-import { UserContext } from '../../context/userContext';
+import { UserContext } from '../../context/accountContext';
 
-function Login() {
-const[email,setEmail]=React.useState("");
-const[password,setPassword]=React.useState("");
-const [error,setError]=React.useState("");
-const context = React.useContext(UserContext);
-const updateUser = context?.updateUser || (() => {});
+export default function Login() {
+  const [pending, setPending] = useState(null);
+  const [reset, setReset] = useState(false);
+  const [changed, setChanged] = useState(false);
 
-const navigate = useNavigate();
+  const navigate = useNavigate();
+  const { updateUser } = useContext(UserContext);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
-    // Handle login form submission
-    const handleLogin = async (e) => {
-        e.preventDefault();
-
-        if(!validateEmail(email)){
-          setError("Please enter a valid email address.");
-          return;
-        }
-
-        if(!password){
-          setError("Please enter your password.");
-          return;
-        }
-        setError("");
-
-
-
-
-
-        //Login API Call
-        try {
-            console.log('Attempting login with:', { email, password });
-            const response = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
-                email,
-                password,
-            });
-
-            console.log('Login response:', response.data);
-            const { token, user } = response.data;
-
-            if (token) {
-                // Store token in localStorage
-                localStorage.setItem('token', token);
-                updateUser(user);
-                navigate('/home');
-            }
-        } catch (error) {
-            console.error('Login error:', error);
-            console.error('Error response:', error.response?.data);
-            if (error.response && error.response.data && error.response.data.message) {
-                setError(error.response.data.message);
-            } else {
-                setError("Something went wrong. Please try again.");
-            }
-        }
-
-    // Close handler
-    };
-
-
+  async function submit(event) {
+    event.preventDefault();
+    const replaceCode = event.nativeEvent.submitter?.value === 'replace';
+    if (busy) return;
     
+    if (!validateEmail(email.trim())) return setError('Enter a valid email address.');
+    if (!password) return setError('Enter your password.');
+
+    setError('');
+    setBusy(true);
+    try {
+      
+      const { data } = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
+        
+        email: email.trim(), replaceCode,
+        password
+      });
+
+      if (!data?.token) {
+        setError('The server did not return a session. Please sign in again.');
+        return;
+      }
+      if (data.recoveryCode) {
+        setPassword('');
+        setPending(data);
+        return;
+      }
+      if (replaceCode) {
+        setError('The server returned no recovery code. Restart the updated backend and check the API address.');
+        return;
+      }
+      finish(data);
+    } catch (err) {
+      const message = err.response?.data?.message;
+      if (typeof message === 'string' && message.trim()) setError(message);
+      else if (err.request && !err.response) setError('Cannot reach FinTrack. Check your connection and try again.');
+      else setError('Could not sign in. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (reset) return <ResetForm email={email} onBack={success => {
+    setReset(false);
+    setChanged(success);
+    setError('');
+    setPassword('');
+
+  }} />;
+  function finish(session) {
+    localStorage.setItem('token', session.token);
+    updateUser(session.user);
+    navigate('/home', { replace: true });
+  }
+
+  if (pending) return <SaveCode code={pending.recoveryCode} onContinue={() => finish(pending)} />;
 
   return (
     <AuthLayout>
-       <div className="w-full max-w-md flex flex-col justify-center">
-       <h3 className="text-3xl font-semibold text-black">Welcome Back</h3>
-       <p className="text-xs text-slate-700 mt-[5px] mb-6">
-        Please enter your details to login.
-       </p>
-
-      <form onSubmit={handleLogin}>
-        <Input
-          value={email}
-          onChange={({target}) => setEmail(target.value)}
-          label="Email Address"
-          placeholder="john@example.com"
-          type="text"
-          />
-
-           <Input
-          value={password}
-          onChange={({target}) => setPassword(target.value)}
-          label="Password"
-          placeholder="Min 8 characters"
-          type="password"
-          />
-
-          {error && <p className="text-red-500 text-xs pb-2.5">{error}</p>}
-          <button type="submit" className="btn-primary">
-            LOGIN
-          </button>
-
-          <p className="text-[13px] text-slate-800 mt-3">
-            Don't have an account?{" "}
-            <Link className="font-medium text-primary underline" to="/signup">
-              Sign Up
-            </Link>
-          </p>
-        </form>
-       </div>
+      <h1 className="theme-text text-3xl font-semibold tracking-tight">Welcome back</h1>
+      <p className="theme-muted mt-2 mb-5 text-sm">Sign in to view your FinTrack dashboard.</p>
+      {changed && <p role="status" className="mb-4 text-sm">Password changed. Sign in to get a fresh recovery code.</p>}
+      <form onSubmit={submit} noValidate aria-busy={busy} onChange={() => setError('')}>
+        <fieldset disabled={busy} className="min-w-0 [&_.input-box]:mb-4">
+          
+          <Input label="Email address" name="email" type="email" autoComplete="username" required
+            placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
+          <Input label="Password" name="password" type="password" autoComplete="current-password" required
+            placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} />
+          <button type="button" className="mb-3 text-sm font-semibold underline" onClick={() => setReset(true)}>Forgot password?</button>
+        </fieldset>
+        {error && <p role="alert" className="theme-text mb-4 rounded-lg border-l-4 border-red-500 bg-red-500/10 p-3 text-sm">{error}</p>}
+        <button type="submit" disabled={busy}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white shadow-sm hover:bg-violet-800 disabled:cursor-wait disabled:opacity-70">
+          {busy && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+          {busy ? 'Signing in…' : 'Sign in'}
+        </button>
+        <button type="submit" value="replace" disabled={busy}
+          className="theme-card theme-text mt-3 w-full rounded-xl border px-3 py-3 text-sm font-semibold">
+          Sign in and generate a new recovery code
+        </button>
+        <p className="theme-muted mt-2 text-center text-xs">This replaces any previous recovery code.</p>
+      </form>
+      <p className="theme-muted mt-5 text-center text-sm">
+        New to FinTrack?{' '}
+        <Link to="/signup" className="theme-text font-semibold underline decoration-violet-500 underline-offset-4">Create an account</Link>
+      </p>
     </AuthLayout>
   );
 }
-
-export default Login;

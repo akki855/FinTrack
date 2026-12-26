@@ -1,56 +1,181 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
-@theme{
-  --font-display:"Poppins", "sans-serif";
+@theme {
+  --font-display: "Poppins", sans-serif;
   --breakpoint-3xl: 1920px;
-  --color-primary:#875cf5;
-
+  --color-primary: #875cf5;
 }
 
-@layer base{
-  html{
+:root {
+  color-scheme: light;
+  --app-bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --border-color: #e2e8f0;
+  --input-bg: #f1f5f9;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #0f172a;
+  --card-bg: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --border-color: #334155;
+  --input-bg: #334155;
+}
+
+@layer base {
+  html {
     font-family: var(--font-display);
   }
-  
-  body{
-    background-color:#fcfbfc;
-    overflow-x:hidden;
+
+  body {
+    background-color: var(--app-bg);
+    color: var(--text-primary);
+    overflow-x: hidden;
     margin: 0;
     padding: 0;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
-  
-  #root{
+
+  #root {
     min-height: 100vh;
     width: 100%;
   }
 
-  label{
-    @apply block text-sm font-medium text-gray-800 mb-2;
+  label {
+    @apply block text-sm font-medium mb-2;
+    color: var(--text-primary);
   }
 }
 
-.input-box{
-  @apply w-full flex items-center justify-between gap-2 px-4 py-3 bg-slate-100 border border-slate-200 rounded-lg text-sm text-gray-900 outline-none transition-all duration-200 focus-within:ring-2 focus-within:ring-violet-500/50 mb-6;
+.input-box {
+  @apply w-full flex items-center justify-between gap-2 px-4 py-3 rounded-lg text-sm outline-none transition-all duration-200 focus-within:ring-2 focus-within:ring-violet-500/50 mb-6;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
 }
 
-.input-box input{
-  @apply flex-1 bg-transparent outline-none text-gray-900 placeholder-gray-400;
+.input-box input {
+  @apply flex-1 bg-transparent outline-none;
+  color: var(--text-primary);
 }
 
-.input-box input::placeholder{
-  @apply text-gray-400;
+.input-box input::placeholder {
+  color: var(--text-secondary);
 }
 
-.btn-primary{
+.btn-primary {
   @apply w-full py-3 px-4 text-base font-semibold text-white bg-gradient-to-r from-violet-500 to-purple-600 rounded-lg shadow-lg shadow-purple-500/30 transition-all duration-200 hover:shadow-xl hover:shadow-purple-500/40 active:scale-95 mb-4;
 }
 
-.card{
-  @apply bg-white rounded-lg shadow-gray-100 border border-gray-200/50;
+.card {
+  @apply rounded-lg shadow-sm;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
 }
 
-.card-btn{
-  @apply flex items-center gap-3 text-[12px] font-medium text-gray-700 hover:text-purple-500 bg-gray-50 hover:bg-purple-50 px-4 py-1.5 rounded-lg border border-gray-200/50 cursor-pointer;
+.card-btn {
+  @apply flex items-center gap-3 text-xs font-medium px-4 py-1.5 rounded-lg cursor-pointer transition-colors;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.theme-bg {
+  background-color: var(--app-bg);
+}
+
+.theme-card {
+  background-color: var(--card-bg);
+  border-color: var(--border-color);
+}
+
+.theme-text {
+  color: var(--text-primary);
+}
+
+.theme-muted {
+  color: var(--text-secondary);
+}
+
+/* Income and Expense Modal Fix */
+
+.fixed.inset-0.z-40.backdrop-blur-sm {
+  z-index: 100;
+  padding: 16px;
+  overflow-y: auto;
+  background-color: rgba(0, 0, 0, 0.55);
+}
+
+.fixed.inset-0.backdrop-blur-sm > .max-w-xl {
+  background-color: var(--card-bg);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  max-height: 90dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+/* Heading and labels */
+
+.fixed.inset-0.backdrop-blur-sm .text-gray-900,
+.fixed.inset-0.backdrop-blur-sm .text-gray-800,
+.fixed.inset-0.backdrop-blur-sm label {
+  color: var(--text-primary);
+}
+
+/* Description and close button */
+
+.fixed.inset-0.backdrop-blur-sm .text-gray-500 {
+  color: var(--text-secondary);
+}
+
+/* Icon selection */
+
+.fixed.inset-0.backdrop-blur-sm .border-gray-200 {
+  border-color: var(--border-color);
+}
+
+.fixed.inset-0.backdrop-blur-sm .bg-purple-50 {
+  background-color: rgba(139, 92, 246, 0.2);
+}
+
+/* Compact form spacing */
+
+.fixed.inset-0.backdrop-blur-sm .input-box {
+  margin-bottom: 12px;
+}
+
+.fixed.inset-0.backdrop-blur-sm .h-12 {
+  height: 42px;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 640px) {
+  .fixed.inset-0.backdrop-blur-sm > .max-w-xl {
+    padding: 18px;
+    max-height: 92dvh;
+    border-radius: 16px;
+  }
+}
+
+
+.card { min-width: 0; color: var(--text-primary); }
+.card-btn { flex-shrink: 0; }
+.card :is(h3,h5,h6) { overflow-wrap: anywhere; }
+button:not(:disabled) { cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid #a78bfa; outline-offset: 3px; }
+[data-theme="dark"] .card :is(.text-red-500,.text-red-600) { color: #fda4af; }
+[data-theme="dark"] .card :is(.text-green-500,.text-green-600) { color: #6ee7b7; }
+@media (max-width: 479px) {
+  .card.p-6 { padding: 1rem; }
+  .card-btn { padding-inline: .65rem; gap: .35rem; }
+  input,select { font-size: 16px; }
 }

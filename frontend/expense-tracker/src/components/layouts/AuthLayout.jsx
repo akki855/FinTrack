@@ -1,117 +1,48 @@
-// import React from 'react';
-// import Card2 from '../../assets/images/Card2.png';
-// import { LuTrendingUpDown } from 'react-icons/lu';
+import { LuMoon, LuSun, LuWallet } from 'react-icons/lu';
+import { useTheme } from '../../context/useTheme';
+import preview from '../../assets/images/Card2.png';
 
-// function AuthLayout({ children }) {
-//   return (
-//     <div className="flex">
-//       <div className="w-screen h-screen md:w-[60vw] px-12 pt-8 pb-12">
-//       <h2 className="text-lg font-medium text-black">Expense Tracker</h2>
-//       {children}
-//       </div>
+export default function AuthLayout({ children }) {
+  const { theme, toggleTheme } = useTheme();
+  const dark = theme === 'dark';
 
-//       <div className="hidden md:block w-[40vw] h-screen bg-gradient-to-br from-violet-100 to-purple-50 overflow-hidden p-10 relative">
-//         {/* Decorative shapes */}
-//         <div className="w-32 h-32 rounded-lg bg-gradient-to-br from-purple-600 to-fuchsia-600 absolute -top-8 -left-8 opacity-90" />
-//         <div className="w-40 h-52 rounded-[40px] border-[16px] border-fuchsia-500 absolute top-[35%] -right-8 opacity-80" />
-//         <div className="w-36 h-36 rounded-[40px] bg-gradient-to-br from-violet-500 to-purple-500 absolute -bottom-10 left-8 opacity-85" />
-
-//         {/* Main content with higher z-index */}
-//         <div className="relative z-20 flex flex-col gap-6 pt-8">
-//           <StatInfoCard
-//              icon={<LuTrendingUpDown />}
-//              label="Track Your Income & Expenses"
-//              value="$430,000"
-//              color="bg-gradient-to-br from-purple-600 to-fuchsia-600"
-//              />
-//         </div>
-        
-//         {/* Transaction chart image */}
-//         <img
-//           src={Card2}
-//           alt="Transactions"
-//           className="w-[85%] absolute bottom-12 left-8 rounded-2xl shadow-2xl shadow-purple-400/30 z-10"
-//         />
-//         </div>
-//     </div>
-//   );
-// }
-
-// export default AuthLayout;
-
-// const StatInfoCard = ({ icon, label, value, color }) => {
-//   return (
-//     <div className="flex items-center gap-5 p-5 bg-white rounded-2xl shadow-xl shadow-purple-200/50 max-w-md">
-//       <div className={`w-14 h-14 flex items-center justify-center text-[28px] text-white ${color} rounded-2xl shadow-lg`}>
-//         {icon}
-//       </div>
-//       <div className="flex flex-col">
-//         <p className="text-sm text-gray-600 font-medium mb-1">{label}</p>
-//         <p className="text-3xl font-bold text-gray-900">{value}</p>
-//       </div>
-//     </div>
-//   );
-// };
-
-import React from 'react';
-import Card2 from '../../assets/images/Card2.png';
-import { LuTrendingUpDown } from 'react-icons/lu';
-
-function AuthLayout({ children }) {
   return (
-    <div className="flex min-h-screen">
-      {/* Left section */}
-      <div className="w-full md:w-[60vw] min-h-screen px-6 sm:px-12 py-8 flex flex-col">
-        <h2 className="text-xl font-bold text-violet-700">
-          FinTrack
-        </h2>
-
-        <div className="flex flex-1 items-center justify-center py-8">
-          {children}
+    <main className="theme-bg theme-text grid min-h-dvh lg:grid-cols-[55%_45%]">
+      <section className="flex min-w-0 flex-col px-5 py-4 sm:px-10">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-3 text-xl font-bold">
+            <span className="rounded-xl bg-violet-700 p-2.5 text-white">
+              <LuWallet size={22} />
+            </span>
+            <span>Fin<span className={dark ? 'text-violet-300' : 'text-violet-700'}>Track</span></span>
+          </div>
+          <button type="button" onClick={toggleTheme}
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="theme-card rounded-xl border p-3 hover:shadow-md focus-visible:outline-violet-500">
+            {dark ? <LuSun size={20} /> : <LuMoon size={20} />}
+          </button>
+        </header>
+        <div className="flex flex-1 items-center justify-center py-5">
+          <div className="w-full max-w-md">{children}</div>
         </div>
-      </div>
-
-      {/* Right section */}
-      <div className="hidden md:block w-[40vw] min-h-screen bg-gradient-to-br from-violet-100 to-purple-50 overflow-hidden p-10 relative">
-        <div className="w-32 h-32 rounded-lg bg-gradient-to-br from-purple-600 to-fuchsia-600 absolute -top-8 -left-8 opacity-90" />
-
-        <div className="w-40 h-52 rounded-[40px] border-[16px] border-fuchsia-500 absolute top-[35%] -right-8 opacity-80" />
-
-        <div className="w-36 h-36 rounded-[40px] bg-gradient-to-br from-violet-500 to-purple-500 absolute -bottom-10 left-8 opacity-85" />
-
-        <div className="relative z-20 flex flex-col gap-6 pt-8">
-          <StatInfoCard
-            icon={<LuTrendingUpDown />}
-            label="Track Your Income & Expenses"
-            value="430,000"
-            color="bg-gradient-to-br from-purple-600 to-fuchsia-600"
-          />
+        <footer className="theme-muted text-center text-xs">
+          © {new Date().getFullYear()} FinTrack
+        </footer>
+      </section>
+      <aside className="relative hidden overflow-hidden bg-gradient-to-br from-violet-700 via-purple-800 to-indigo-950 text-white lg:block">
+        <div className="absolute inset-0 flex flex-col justify-center gap-6 p-[4vw]">
+          <div>
+            <h2 className="text-3xl font-bold leading-tight xl:text-5xl">
+              See where your<br />money goes.
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-violet-100">
+              Compare income and expenses, spot spending patterns and download your reports.
+            </p>
+          </div>
+          <img src={preview} alt="FinTrack transaction preview"
+            className="min-h-0 max-h-[45dvh] max-w-full self-center rounded-2xl object-contain shadow-xl" />
         </div>
-
-        <img
-          src={Card2}
-          alt="FinTrack transactions"
-          className="w-[85%] absolute bottom-12 left-8 rounded-2xl shadow-2xl shadow-purple-400/30 z-10"
-        />
-      </div>
-    </div>
+      </aside>
+    </main>
   );
 }
-
-export default AuthLayout;
-
-const StatInfoCard = ({ icon, label, value, color }) => {
-  return (
-    <div className="flex items-center gap-5 p-5 bg-white rounded-2xl shadow-xl shadow-purple-200/50 max-w-md">
-      <div className={`w-14 h-14 flex items-center justify-center text-[28px] text-white ${color} rounded-2xl shadow-lg`}>
-        {icon}
-      </div>
-
-      <div className="flex flex-col">
-        <p className="text-sm text-gray-600 font-medium mb-1">{label}</p>
-        <p className="text-3xl font-bold text-gray-900">{value}</p>
-      </div>
-    </div>
-  );
-};
-

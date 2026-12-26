@@ -1,30 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LuUser, LuUpload, LuTrash } from 'react-icons/lu';
 
-const ProfilePhotoSelector = ({ image, setImage }) => {
+const ProfilePhotoSelector = ({ setImage }) => {
   const inputRef = useRef(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
-
-  useEffect(() => {
-    if (!image) {
-      setPreviewUrl(null);
-      return undefined;
-    }
-
-    if (typeof image === 'string') {
-      setPreviewUrl(image);
-      return undefined;
-    }
-
-    const objectUrl = URL.createObjectURL(image);
-    setPreviewUrl(objectUrl);
-
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [image]);
+  const [previewUrl,setPreviewUrl]=useState(null);
+  useEffect(()=>()=>{if(previewUrl) URL.revokeObjectURL(previewUrl);},[previewUrl]);
 
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
     if (file) {
+      setPreviewUrl(URL.createObjectURL(file));
       setImage(file);
     }
   };
@@ -45,7 +30,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
     <div className="flex justify-center mb-6">
       <input
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         ref={inputRef}
         onChange={handleImageChange}
         className="hidden"

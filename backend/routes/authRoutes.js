@@ -1,35 +1,34 @@
-const express = require('express');
-
+const router = require('express').Router();
 const { protect } = require('../middleware/authMiddleware');
-
-const { registerUser,
-     loginUser, 
-     getUserInfo,
-     } = require('../controllers/authController');
-const upload = require('../middleware/uploadMiddleware');
-
-const router = express.Router();
-
-router.post('/register', registerUser);
+const auth = require('../controllers/authController');
 
 
-router.post('/login', loginUser);
+router.use((req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 
+// Per-process limit for a single-server deployment.
+function limit(max) {
+  const attempts = new Map();
+  setInterval(() => attempts.clear(), 600000).unref();
+  return (req, res, next) => {
+    const count = attempts.get(req.ip) || 0;
+    if (count >= max) return res.status(429).json({ message: 'Too many attempts. Try again in 10 minutes.' });
+    attempts.set(req.ip, count + 1);
+    next();
+  };
+}
 
- router.get('/getUser',protect,getUserInfo);
-
-
- router.post("/upload-image",upload.single('image'), (req, res) => {
-     if (!req.file) {
-           return res.status(400).json({ message: 'No file uploaded' });
-     }
-
-     const imageUrl = `${req.protocol}://${req.get('host')}/uploads/${req.file.filename}`;
-     res.status(200).json({ imageUrl });
- });
-
-
- 
-
-
+router.post('/register', limit(15), auth.registerUser);
+router.post('/login', limit(30), auth.loginUser);
+router.get('/getUser', protect, auth.getUserInfo);
+router.post('/reset-password', limit(10), auth.resetPassword);
+router.use('/assistant', require('./assistant'));
+router.use('/monthlyReport', require('./monthlyReport'));
+router.use('/budget', require('./budget'));
+router.use('/notifications', require('./notifications'));
+router.use('/transaction-actions', require('./transactionActions'));
+router.use('/profile', require('./profile'));
+router.use('/dues', require('./dues'));
 module.exports = router;

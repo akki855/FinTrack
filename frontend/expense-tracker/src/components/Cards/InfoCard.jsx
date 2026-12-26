@@ -1,37 +1,38 @@
-// import React from 'react';
-
-// const InfoCard = () => {
-//   return (
-//     <div>
-//       InfoCard
-//     </div>
-//   );
-// }
-
-// export default InfoCard;
-
-
-
 import React from 'react';
 
 const InfoCard = ({ icon, label, value, color }) => {
   return (
-    <div className="bg-white rounded-xl shadow-md p-5 flex items-center gap-4 border border-gray-100">
-
-      <div className={`${color} w-14 h-14 rounded-full flex items-center justify-center text-white text-2xl`}>
+    <div
+      className="rounded-xl shadow-md p-5 flex items-center gap-4 border transition-all duration-300 hover:shadow-lg"
+      style={{
+        backgroundColor: 'var(--card-bg)',
+        borderColor: 'var(--border-color)',
+        color: 'var(--text-primary)',
+      }}
+    >
+      {/* Icon */}
+      <div
+        className={`${color} w-14 h-14 rounded-full flex items-center justify-center text-white text-2xl shrink-0 shadow-sm`}
+      >
         {icon}
       </div>
 
-      <div>
-        <p className="text-sm text-gray-500 mb-1">
+      {/* Card Details */}
+      <div className="min-w-0">
+        <p
+          className="text-sm mb-1"
+          style={{ color: 'var(--text-secondary)' }}
+        >
           {label}
         </p>
 
-        <h3 className="text-xl font-semibold text-gray-900">
+        <h3
+          className="text-xl font-semibold break-words"
+          style={{ color: 'var(--text-primary)' }}
+        >
           ₹{value}
         </h3>
       </div>
-
     </div>
   );
 };
