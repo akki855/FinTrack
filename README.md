@@ -76,6 +76,6 @@ The backend tests use sample records and local HTTP requests. See [review notes]
 
 Build the web app from frontend/expense-tracker and serve dist with a single-page fallback to index.html. Set VITE_API_BASE_URL before the build. Run the API as one persistent Node process from backend with `npm start`. Set CLIENT_URL to the HTTPS frontend origin. The alert scanner uses a one-minute interval and requires a running process. A sleeping instance can miss a scheduled alert. The backend Vercel config inherited from the project does not provide a persistent scheduler.
 
-## Credits
+## Maintainer
 
-FinTrack is maintained by Ankit Kumar Gupta. The original project materials identify [Spendly by Osagani Perera](https://github.com/Osagani31/Spendly) as the starting point. Retain upstream attribution and check the original usage terms before publishing.
+Ankit Kumar Gupta

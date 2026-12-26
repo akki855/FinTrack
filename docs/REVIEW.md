@@ -13,6 +13,6 @@ The [desktop](dashboard.png) and [mobile](mobile.png) screenshots use sample dat
 - Start the backend with a test database and the frontend with its actual origin allowed by CLIENT_URL. Register a test account, save its recovery code privately, log out, log back in and verify a profile change survives refresh.
 - Add, edit and delete a sample transaction. Compare the dashboard, monthly report and exported amounts. Check month boundaries in Indian time.
 - Test budget allocation with a replica set. Keep the backend running for scheduled reminders. Confirm the notification bell, Brevo delivery to your own test address and Gemini responses using your own configuration.
-- Confirm the original project's license allows redistribution and keep required attribution. Keep secrets out of Git.
+- Keep secrets out of Git.
 
 The reviewed version stores compressed new signup photos with the account. Existing upload files should be retained. Recent Transactions still links to Expenses and the button now says Expenses. The financial chart compares income and expenses with balance shown separately in the center.
