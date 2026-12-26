@@ -7,11 +7,26 @@ const connectDB = require('./config/db');
 const app = express();
 app.disable('x-powered-by');
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  // origin: process.env.CLIENT_URL || 'http://localhost:5173',
+
+  origin: [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'https://fin-track-rust-zeta.vercel.app'
+],
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
+// Server health check
+app.get('/api/health', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+
+    res.status(200).json({
+        success: true,
+        message: 'FinTrack server is running'
+    });
+});
 app.use(express.urlencoded({ extended: false }));
 app.use('/api', (req,res,next) => {
   res.set('Cache-Control','no-store');

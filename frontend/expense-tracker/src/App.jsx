@@ -1,5 +1,7 @@
-const Demo = lazy(() => import('./pages/Demo.jsx'));
+// const Demo = lazy(() => import('./pages/Demo.jsx'));
+// import { lazy, Suspense } from 'react';
 import { lazy, Suspense } from 'react';
+const Demo = lazy(() => import('./pages/Demo.jsx'));
 const Dues = lazy(() => import('./pages/Dashboard/Dues'));
 const Profile = lazy(() => import('./pages/Dashboard/Profile'));
 const Budget = lazy(() => import('./pages/Dashboard/Budget'));

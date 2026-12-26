@@ -1,5 +1,7 @@
 import { SaveCode, ResetForm } from './Recovery';
-import { useContext, useState } from 'react';
+// import { useContext, useState } from 'react';
+import { useContext, useState, useEffect } from 'react';
+import { wakeServer } from '../../utils/wakeServer';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../components/layouts/AuthLayout';
 import Input from '../../components/Inputs/Input';
@@ -18,6 +20,21 @@ export default function Login() {
   const { updateUser } = useContext(UserContext);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [serverStatus, setServerStatus] = useState('checking');
+
+useEffect(() => {
+    let active = true;
+
+    wakeServer().then((ready) => {
+        if (active) {
+            setServerStatus(ready ? 'ready' : 'failed');
+        }
+    });
+
+    return () => {
+        active = false;
+    };
+}, []);
   
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,11 +51,37 @@ export default function Login() {
     setBusy(true);
     try {
       
-      const { data } = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
+      // const { data } = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
         
-        email: email.trim(), replaceCode,
+      //   email: email.trim(), replaceCode,
+      //   password
+      // });
+
+
+      if (serverStatus !== 'ready') {
+    setServerStatus('checking');
+
+    const ready = await wakeServer();
+
+    if (!ready) {
+        setServerStatus('failed');
+        setError('Server is unavailable. Please try again.');
+        return;
+    }
+
+    setServerStatus('ready');
+}
+      const { data } = await axiosInstance.post(
+    API_PATHS.AUTH.LOGIN,
+    {
+        email: email.trim(),
+        replaceCode,
         password
-      });
+    },
+    {
+        timeout: 90000
+    }
+);
 
       if (!data?.token) {
         setError('The server did not return a session. Please sign in again.');
@@ -83,6 +126,34 @@ export default function Login() {
     <AuthLayout>
       <h1 className="theme-text text-3xl font-semibold tracking-tight">Welcome back</h1>
       <p className="theme-muted mt-2 mb-5 text-sm">Sign in to view your FinTrack dashboard.</p>
+
+      {serverStatus === 'checking' && (
+    <div
+        role="status"
+        className="mb-4 flex items-center gap-3 rounded-xl
+        border border-violet-200 bg-violet-50 p-3
+        text-sm text-violet-700"
+    >
+        <div
+            className="h-5 w-5 shrink-0 animate-spin
+            rounded-full border-2 border-violet-600
+            border-t-transparent"
+        />
+
+        <span>
+            Starting FinTrack server. This may take
+            up to a minute. Please wait...
+        </span>
+    </div>
+)}
+
+{serverStatus === 'failed' && !error && (
+    <p role="alert" className="mb-4 text-sm text-red-500">
+        Server is taking longer than expected.
+        Click Sign in to retry.
+    </p>
+)}
+
       {changed && <p role="status" className="mb-4 text-sm">Password changed. Sign in to get a fresh recovery code.</p>}
       <form onSubmit={submit} noValidate aria-busy={busy} onChange={() => setError('')}>
         <fieldset disabled={busy} className="min-w-0 [&_.input-box]:mb-4">
