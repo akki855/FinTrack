@@ -99,6 +99,7 @@ export default function Login() {
           {busy && <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />}
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
+        <Link to="/demo" className="theme-text mt-3 block rounded-xl border border-violet-500 py-3 text-center font-semibold hover:bg-violet-500/10">Try Demo <span className="theme-muted text-xs font-normal">· No signup required</span></Link>
         <button type="submit" value="replace" disabled={busy}
           className="theme-card theme-text mt-3 w-full rounded-xl border px-3 py-3 text-sm font-semibold">
           Sign in and generate a new recovery code

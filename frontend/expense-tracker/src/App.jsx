@@ -1,3 +1,4 @@
+const Demo = lazy(() => import('./pages/Demo.jsx'));
 import { lazy, Suspense } from 'react';
 const Dues = lazy(() => import('./pages/Dashboard/Dues'));
 const Profile = lazy(() => import('./pages/Dashboard/Profile'));
@@ -31,6 +32,7 @@ const App = () => {
             <Suspense fallback={<p className="theme-muted p-6">Loading…</p>}>
             <Routes>
               <Route path="/" element={<Root />} />
+              <Route path="/demo" element={<Demo />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<SignUp />} />
               <Route path="/home" element={<Home />} />
