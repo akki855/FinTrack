@@ -69,12 +69,12 @@ async function scan(p,user){
   const start=i=>new Date(Date.UTC(y,i,1)-19800000);
   const from=new Date(+p.cursor-2000);
   for(const [type,model] of [['income',Income],['expense',Expense]]){
-    const added=await model.find({userId:id,$or:[{createdAt:{$gte:from}},{createdAt:{$exists:false},_id:{$gte:db.Types.ObjectId.createFromTime(Math.floor(+from/1000))}}]}).select('amount').lean();
+    const added=await model.find({userId:id,archive:null,trashed:null,$or:[{createdAt:{$gte:from}},{createdAt:{$exists:false},_id:{$gte:db.Types.ObjectId.createFromTime(Math.floor(+from/1000))}}]}).select('amount').lean();
     for(const row of added)await emit(p,user,type,String(row._id),(type==='income'?'Income':'Expense')+' added · '+money(sum([row])));
   }
   if((user.sessionVersion||0)>p.version)
     await emit(p,user,'reset',String(user.sessionVersion),'Your FinTrack password changed. If this was unexpected, secure your account immediately.');
-  const totals=async(model,filter)=>sum(await model.find({userId:id,...filter}).select('amount').lean());
+  const totals=async(model,filter)=>sum(await model.find({userId:id,manual:null,...filter}).select('amount').lean());
   const plan=await db.model('MonthlyBudget').findOne({userId:id,month:{$lte:m}}).sort({month:-1}).lean();
   if(plan?.limit){
     const spent=await totals(Expense,{date:{$gte:start(n-1),$lt:start(n)}});
@@ -173,3 +173,4 @@ router.post('/verify',safe(async(req,res)=>{
   res.json({ok:true});
 }));
 module.exports=router;
+router.send=send;router.ready=ready;

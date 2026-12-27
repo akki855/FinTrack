@@ -1,5 +1,5 @@
 const validate = require('../transactionFields');
-const ExcelJS = require('exceljs');
+const XLSX = require('xlsx');
 const Expense = require('../models/Expense');
 
 exports.addExpense = async (req, res) => {
@@ -31,7 +31,7 @@ exports.getAllExpense = async (req, res) => {
     const userId = req.user._id;
 
     try {
-        const expenses = await Expense.find({ userId }).sort({ date: -1 });
+        const expenses = await Expense.find({ userId, archive:null, trashed:null }).sort({ date: -1 });
 
         res.status(200).json({ expenses });
 
@@ -44,81 +44,27 @@ exports.getAllExpense = async (req, res) => {
     }
 };
 
-exports.deleteExpense = async (req, res) => {
-    const { id } = req.params;
-    const userId = req.user._id;
-
-    try {
-        const expense = await Expense.findById(id);
-
-        if (!expense) {
-            return res.status(404).json({
-                message: 'Expense source not found'
-            });
-        }
-
-        if (expense.userId.toString() !== userId.toString()) {
-            return res.status(403).json({
-                message: 'Not authorized to delete this expense'
-            });
-        }
-
-        await Expense.findByIdAndDelete(id);
-
-        res.status(200).json({
-            message: 'Expense category deleted successfully'
-        });
-
-    } catch (error) {
-        console.error('Error deleting expense:', error.name);
-
-        res.status(500).json({
-            message: 'Server error'
-        });
-    }
-};
+exports.deleteExpense = async(req,res)=>{req.params.kind='expense';return require('../routes/transactionActions').change(req,res);};
 
 exports.downloadExpenseExcel = async (req, res) => {
     const userId = req.user._id;
 
     try {
-        const expenses = await Expense.find({ userId }).sort({ date: -1 });
+        const expenses = await Expense.find({ userId, archive:null, trashed:null }).sort({ date: -1 });
 
-        const workbook = new ExcelJS.Workbook();
-        const worksheet = workbook.addWorksheet('Expenses');
-
-        const longest = expenses.reduce(
-            (max, e) => Math.max(max, String(e.category ?? '').length),
-            'Category'.length
-        );
-
-        worksheet.columns = [
-            { header: 'Category', key: 'category', width: Math.max(longest + 5, 25) },
-            { header: 'Amount', key: 'amount', width: 15 },
-            { header: 'Date', key: 'date', width: 18, style: { numFmt: 'dd-mm-yyyy' } }
-        ];
-
-        expenses.forEach((e) => {
-            worksheet.addRow({
-                category: e.category,
-                amount: e.amount,
-                date: new Date(e.date)
-            });
-        });
-
-        worksheet.eachRow((row) => {
-            row.eachCell((cell) => {
-                cell.alignment = {
-                    horizontal: 'center',
-                    vertical: 'middle',
-                    wrapText: true
-                };
-            });
-        });
-
-        worksheet.getRow(1).font = { bold: true };
-
-        const buffer = await workbook.xlsx.writeBuffer();
+        const workbook = XLSX.utils.book_new();
+        const rows = [['Category', 'Amount', 'Date']];
+        let width = 25;
+        for (const e of expenses) {
+            const category = String(e.category ?? '');
+            width = Math.max(width, Array.from(category).length + 5);
+            const date = new Date(+new Date(e.date) + 19800000).toISOString().slice(0, 10);
+            rows.push([category, Number(e.amount), date]);
+        }
+        const sheet = XLSX.utils.aoa_to_sheet(rows);
+        sheet['!cols'] = [{wch:Math.min(width,255)}, {wch:18}, {wch:18}];
+        XLSX.utils.book_append_sheet(workbook, sheet, 'Expenses');
+        const buffer = XLSX.write(workbook, {type:'buffer', bookType:'xlsx'});
 
         res.setHeader(
             'Content-Disposition',

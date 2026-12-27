@@ -4,6 +4,7 @@ import { lazy, Suspense } from 'react';
 const Demo = lazy(() => import('./pages/Demo.jsx'));
 const Dues = lazy(() => import('./pages/Dashboard/Dues'));
 const Profile = lazy(() => import('./pages/Dashboard/Profile'));
+const DataManagementPage = lazy(() => import('./pages/Dashboard/DataManagementPage'));
 const Budget = lazy(() => import('./pages/Dashboard/Budget'));
 
 
@@ -43,6 +44,7 @@ const App = () => {
               <Route path="/income" element={<Income />} />
               <Route path="/budget" element={<Budget />} />
               <Route path="/profile" element={<Profile />} />
+              <Route path="/data-management" element={<DataManagementPage />} />
               <Route path="/dues" element={<Dues />} />
               <Route path="*" element={<Root />} />
             </Routes>

@@ -64,7 +64,7 @@ async function load(userId,month){
   const date=i=>new Date(Date.UTC(year,i,1)-offset);
   const [plans,expenses]=await Promise.all([
     Budget.find({userId,month:{$lte:month}}).sort({month:-1}).lean(),
-    Expense.find({userId,date:{$gte:date(m-6),$lt:date(m)}}).select('date amount category').lean()
+    Expense.find({manual:null,userId,date:{$gte:date(m-6),$lt:date(m)}}).select('date amount category').lean()
   ]);
   return build(month,plans,expenses);
 }

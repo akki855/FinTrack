@@ -24,7 +24,7 @@ exports.getAllIncome = async (req, res) => {
     const userId = req.user._id;
 
     try {
-        const incomes = await Income.find({ userId }).sort({ date: -1 });
+        const incomes = await Income.find({ userId, archive:null, trashed:null }).sort({ date: -1 });
         res.status(200).json({ incomes });
     } catch (error) {
         console.error('Error fetching incomes:', error.name);
@@ -32,35 +32,13 @@ exports.getAllIncome = async (req, res) => {
     }
 };
 
-exports.deleteIncome = async (req, res) => {
-    const { id } = req.params;
-    const userId = req.user._id;
-
-    try {
-        const income = await Income.findById(id);
-
-        if (!income) {
-            return res.status(404).json({ message: 'Income source not found' });
-        }
-
-        if (income.userId.toString() !== userId.toString()) {
-            return res.status(403).json({ message: 'Not authorized to delete this income' });
-        }
-
-        await Income.findByIdAndDelete(id);
-
-        res.status(200).json({ message: 'Income source deleted successfully' });
-    } catch (error) {
-        console.error('Error deleting income:', error.name);
-        res.status(500).json({ message: 'Server error' });
-    }
-};
+exports.deleteIncome = async(req,res)=>{req.params.kind='income';return require('../routes/transactionActions').change(req,res);};
 
 exports.downloadIncomeExcel = async (req, res) => {
     const userId = req.user._id;
 
     try {
-        const incomes = await Income.find({ userId }).sort({ date: -1 });
+        const incomes = await Income.find({ userId, archive:null, trashed:null }).sort({ date: -1 });
 
         const workbook = xlsx.utils.book_new();
         const worksheet = xlsx.utils.aoa_to_sheet([

@@ -1,5 +1,5 @@
 import {
-    LuLayoutDashboard, LuTarget, LuCalendarDays, LuCircleUser,
+    LuLayoutDashboard, LuTarget, LuCalendarDays, LuCircleUser, LuDatabase,
     LuHandCoins,
     LuWalletMinimal,
 } from 'react-icons/lu';
@@ -27,6 +27,7 @@ export const SideMenuData = [
     { id: "budget", label: "Budget", icon: LuTarget, path: "/budget" },
     { id: "dues", label: "Due Reminders", icon: LuCalendarDays, path: "/dues" },
     { id: "profile", label: "Profile", icon: LuCircleUser, path: "/profile" },
+    { id: "data", label: "Data Management", icon: LuDatabase, path: "/data-management" },
     {
         id: "06",
         label: "Logout",

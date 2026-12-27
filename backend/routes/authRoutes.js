@@ -31,4 +31,5 @@ router.use('/notifications', require('./notifications'));
 router.use('/transaction-actions', require('./transactionActions'));
 router.use('/profile', require('./profile'));
 router.use('/dues', require('./dues'));
+router.use('/retention', require('./retention'));
 module.exports = router;
