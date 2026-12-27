@@ -97,11 +97,13 @@ router.post('/',protect,async (req,res)=>{
     return res.status(400).json({message:'Try totals, top categories, largest expense or savings for this month, last month or all time.'});
   try {
     const {label,date}=range(period);
-    const filter={userId:id,date};
+    const filter={manual:null,userId:id,date};
     const [expenses,incomes]=await Promise.all([
-      Expense.find(filter).select('category amount date').lean(),
+      Expense.find(filter).select('category amount date archive').lean(),
       Income.find(filter).select('amount').lean()
     ]);
+    if(expenses.some(x=>x.archive)&&['categories','largest','savings'].includes(intent))
+      return res.json({label,mode,answer:'Individual expenses were archived. Choose a recent period for detailed spending analysis.'});
     return res.json({label,mode,answer:answer(intent,expenses,incomes)});
   } catch { return res.status(500).json({message:'Unable to load transactions.'}); }
 });

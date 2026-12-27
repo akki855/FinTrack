@@ -118,7 +118,7 @@ router.post('/:id/:rev/pay',safe(async(req,res)=>{
       if(!bill)return;
       const d=describe(bill,now);
       if(d.finished)return;
-      const expense=new Expense({userId:req.user._id,category:bill.category,amount:bill.cents/100,date:new Date(now)});
+      const expense=new Expense({keep:true,userId:req.user._id,category:bill.category,amount:bill.cents/100,date:new Date(now)});
       const result=await Bill.updateOne(f,{$inc:{revision:1,paid:1},$push:{history:{
         due:d.next,date:now,cents:bill.cents,expense:expense._id
       }}},{session});

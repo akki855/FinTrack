@@ -115,6 +115,7 @@ function Account({user}){
   </div>;
 }
 
+
 export default function Profile(){
   useUserAuth();
   const {user}=useContext(UserContext);

@@ -55,10 +55,24 @@ for(const kind of ['income','expense']){
     const save=b=>{if(b)bytes=b;};
     const handler=require('../controllers/'+kind+'Controller')[kind==='income'?'downloadIncomeExcel':'downloadExpenseExcel'];
     await handler({user:{_id:'demo'}},{setHeader(){},end:save,send:save});
-    const book=XLSX.read(bytes,{type:'buffer',cellDates:true});
+    //const book=XLSX.read(bytes,{type:'buffer',cellDates:true});
+
+    const book=XLSX.read(bytes,{type:'buffer',cellDates:false});
+
     const sheet=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{header:1});
     assert.equal(sheet[0].filter(x=>/date/i.test(x)).length,1);
     assert.ok(sheet[1].includes(123.45));
-    assert.ok(sheet[1].some(x=>x==='2026-12-05'||(x instanceof Date&&x.toISOString().startsWith('2026-12-05'))));
+   // assert.ok(sheet[1].some(x=>x==='2026-12-05'||(x instanceof //Date&&x.toISOString().startsWith('2026-12-05'))));
+
+
+   const index = sheet[0].findIndex(x => /date/i.test(x));
+const value = sheet[1][index];
+
+if (typeof value === 'number') {
+    const date = XLSX.SSF.parse_date_code(value);
+    assert.deepEqual([date.y, date.m, date.d], [2026, 12, 5]);
+} else {
+    assert.equal(value, '2026-12-05');
+}
   });
 }

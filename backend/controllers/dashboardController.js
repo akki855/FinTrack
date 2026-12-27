@@ -8,12 +8,12 @@ const sum = rows => rows.reduce((n,row)=>n+Math.round(row.amount*100),0)/100;
 exports.getDashboardData = async (req,res) => {
   const userId = req.user._id;
   const end = (Math.floor((Date.now()+offset)/day)+1)*day-offset;
-  const recent = (model,days) => model.find({userId,date:{
+  const recent = (model,days) => model.find({archive:null,trashed:null,userId,date:{
     $gte:new Date(end-days*day),$lt:new Date(end)
   }}).sort({date:-1,_id:-1}).lean();
-  const latest = model => model.find({userId}).sort({date:-1,_id:-1}).limit(5).lean();
+  const latest = model => model.find({archive:null,trashed:null,userId}).sort({date:-1,_id:-1}).limit(5).lean();
   const total = model => model.aggregate([
-    {$match:{userId}},{$group:{_id:null,cents:{$sum:{$round:[{$multiply:['$amount',100]},0]}}}}
+    {$match:{userId,manual:null}},{$group:{_id:null,cents:{$sum:{$round:[{$multiply:['$amount',100]},0]}}}}
   ]);
   try {
     const [income,expense,inc,exp,lastInc,lastExp] = await Promise.all([

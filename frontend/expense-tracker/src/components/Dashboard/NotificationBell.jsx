@@ -85,7 +85,7 @@ export default function NotificationBell(){
           {!data.items.length&&<p className="theme-muted">No notifications yet.</p>}
           {data.items.map(item=><div key={item._id} className={'mb-2 flex items-start gap-2 rounded-xl p-3 '+(item.read?'theme-bg':'bg-violet-500/10')}>
             <div className="flex-1">
-              <strong>{labels[item.type]} {item.read?'':'· New'}</strong>
+              <strong>{item.type==='retention'?'Transaction cleanup':labels[item.type]} {item.read?'':'· New'}</strong>
               <p className="my-1">{item.text}</p>
               <p className="theme-muted text-xs">{new Date(item.at).toLocaleString('en-IN')}{item.delivery==='failed'?' · Email failed':''}</p>
             </div>

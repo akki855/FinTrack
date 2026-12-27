@@ -49,7 +49,7 @@ router.get('/', protect, async (req,res)=>{
     return res.status(400).json({message:'Choose a valid month.'});
   const [y,m]=month.split('-').map(Number);
   const start=i=>new Date(Date.UTC(y,i,1)-19800000);
-  const filter={userId:req.user._id,date:{$gte:start(m-1),$lt:start(m)}};
+  const filter={manual:null,userId:req.user._id,date:{$gte:start(m-1),$lt:start(m)}};
   try {
     const [income,expense]=await Promise.all([
       Income.find(filter).select('date amount source').lean(),

@@ -1,0 +1,22 @@
+name: FinTrack retention check
+on:
+  schedule:
+    - cron: '17 2,10,18 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: fintrack-cleanup
+  cancel-in-progress: false
+jobs:
+  maintenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      KEY: ${{ secrets.RETENTION_JOB_SECRET }}
+    steps:
+      - name: Run authenticated maintenance
+        if: env.KEY != ''
+        run: |
+          curl --fail --silent --show-error --max-time 180 --retry 1 --retry-delay 20 \
+            -H "Authorization: Bearer $KEY" -X POST \
+            https://fintrack-backend-futa.onrender.com/api/v1/auth/retention/run

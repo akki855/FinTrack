@@ -59,7 +59,7 @@ export default function TransactionActions({ item, kind, onChanged }) {
           </div>
           {remove ? <>
             <p className="theme-bg break-words rounded-lg p-3 font-semibold">{item[field]} · {amount} · {date}</p>
-            <p className="my-4 text-sm">This permanently deletes this transaction. You cannot undo it.</p>
+            <p className="my-4 text-sm">Move to Trash for 30 days. Restore under Profile → Data management. Paid dues are protected.</p>
           </> : <>
             <label>{label}<input name="name" className={input} defaultValue={item[field]} required maxLength={120}/></label>
             <label>Amount (₹)<input name="amount" className={input} defaultValue={item.amount} type="number" min="0.01" step="0.01" required/></label>
@@ -69,7 +69,7 @@ export default function TransactionActions({ item, kind, onChanged }) {
           <div className="mt-5 flex justify-end gap-3">
             <button type="button" className="card-btn" disabled={busy} onClick={()=>dialog.current.close()}>Cancel</button>
             <button disabled={busy} className={'rounded-lg px-4 py-2 text-sm font-semibold text-white '+(remove?'bg-red-700':'bg-violet-700')}>
-              {busy?'Please wait…':remove?'Delete permanently':'Save changes'}
+              {busy?'Please wait…':remove?'Move to Trash':'Save changes'}
             </button>
           </div>
         </form>
