@@ -1,3 +1,4 @@
+import { confirmAction } from '../../components/ConfirmAction';
 import thumbnail from '../../utils/thumbnail';
 import { useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -65,7 +66,7 @@ function Account({user}){
     const values=new FormData(event.currentTarget);
     const currentPassword=values.get('current'),newPassword=values.get('next');
     if(newPassword!==values.get('confirm'))return setError('New passwords do not match.');
-    if(!window.confirm('Change password and sign out on all devices? Your old recovery code will stop working.'))return;
+    if(!(await confirmAction('password', 'This signs you out on all devices and invalidates your old recovery code.')))return;
     setBusy('password');setError('');
     try{
       const {data}=await api.post(url+'/password',{currentPassword,newPassword});

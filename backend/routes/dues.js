@@ -131,4 +131,5 @@ router.post('/:id/:rev/pay',safe(async(req,res)=>{
   res.json({ok:true});
 }));
 router.alerts=alerts;
+router.dateForAssistant=dueDate;
 module.exports=router;

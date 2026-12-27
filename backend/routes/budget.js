@@ -116,4 +116,5 @@ router.post('/tip',async(req,res)=>{
     res.json({text});
   }catch {res.status(503).json({message:'Gemini unavailable. Your budget is still available.'});}
 });
+router.buildForAssistant=build;
 module.exports=router;

@@ -1,3 +1,4 @@
+import { confirmAction } from '../../components/ConfirmAction';
 import {useEffect,useState} from 'react';
 import api from '../../utils/axiosInstance';
 const url='/api/v1/auth/retention';
@@ -19,9 +20,9 @@ export default function DataManagement(){
  }
  if(!data)return <p role="status">{msg||'Loading settings…'}</p>;
  const list=data.rows.filter(r=>(view==='Trash'?r.trash:view==='Summaries'?r.archive:!r.trash&&!r.archive&&(view==='Active'||r.keep||r.linked))&&r.name.toLowerCase().includes(q.toLowerCase()));
- function change(action,items){
-  if(action==='purge'&&window.prompt('Permanently remove this detail? Type DELETE to confirm.')!=='DELETE')return;
-  if(action==='trash'&&!window.confirm('Move to Trash for 30 days? This removes it from totals.'))return;
+ async function change(action,items){
+  if(action==='purge'&&!(await confirmAction('purge','This permanently removes the transaction details. You won’t be able to restore them.')))return;
+  if(action==='trash'&&!(await confirmAction('trash','This removes the amount from your totals immediately. You can restore the transaction from Trash for 30 days.')))return;
   perform(async()=>{
    for(const kind of ['income','expense']){
     const ids=items.filter(r=>r.kind===kind).map(r=>r.id);
@@ -50,8 +51,8 @@ export default function DataManagement(){
     </select>
    </label>
    <label className="block text-sm"><input type="checkbox" checked={mail} disabled={!data.verified&&!mail} onChange={e=>email(e.target.checked)}/> Email warnings {data.verified?'':'· verify in Notifications first'}</label>
-   <button className={btn} disabled={months===data.months&&mail===data.email} onClick={()=>{
-     if(window.confirm('Saving resets warning dates and returns automatic Trash to history. Manual Trash is unchanged. '+(months?'Unprotected details will be permanently removed after the warning and recovery periods. Continue?':'Stop automatic cleanup?')))
+   <button className={btn} disabled={months===data.months&&mail===data.email} onClick={async ()=>{
+     if(await confirmAction('settings', 'Saving resets warning dates and returns automatic Trash to history. Manual Trash is unchanged. '+(months?'Unprotected details will be permanently removed after the warning and recovery periods. Continue?':'Stop automatic cleanup?')))
       perform(()=>api.put(url,{months,email:!!months&&mail}));
    }}>Save preferences</button>
    <div className="flex flex-wrap gap-2">{['Active','Protected','Trash','Summaries'].map(v=><button key={v} aria-pressed={view===v} className={btn+(v===view?' bg-violet-700 text-white':'')} onClick={()=>{tab(v);go(0);select([]);search('');}}>{v}</button>)}</div>
