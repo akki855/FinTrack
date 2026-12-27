@@ -1,0 +1,35 @@
+dialog.ft-confirm {
+  --accent:#6d28d9; --tint:#8b5cf61c; --ink:#7c3aed;
+  position:fixed; inset:0; margin:auto; width:min(404px,calc(100vw - 32px));
+  padding:0; max-height:90dvh; overflow:auto; border:1px solid var(--border-color);
+  border-radius:22px; background:var(--card-bg); color:var(--text-primary);
+  box-shadow:0 22px 72px #0f172a40; text-align:left;
+}
+dialog.ft-confirm.ft-danger {--accent:#be123c;--tint:#f43f5e1c;--ink:#be123c}
+[data-theme=dark] .ft-confirm {--ink:#c4b5fd}
+[data-theme=dark] .ft-confirm.ft-danger {--ink:#fda4af}
+.ft-confirm::backdrop {background:#080d2391;backdrop-filter:blur(4px)}
+html:has(dialog.ft-confirm[open]) {overflow:hidden}
+.ft-confirm .ft-panel {padding:clamp(18px,5vw,26px)}
+.ft-confirm .ft-top {display:flex;align-items:flex-start;justify-content:space-between}
+.ft-confirm .ft-symbol,.ft-confirm .ft-close {display:grid;place-items:center}
+.ft-confirm .ft-symbol {width:50px;height:50px;border-radius:16px;color:var(--ink);background:var(--tint)}
+.ft-confirm .ft-close {width:36px;height:36px;color:var(--text-secondary);border-radius:12px}
+.ft-confirm h2 {margin:18px 0 8px;font-size:21px;line-height:1.3;font-weight:650;letter-spacing:-.4px}
+.ft-confirm p {font-size:14px;line-height:1.65;color:var(--text-secondary);overflow-wrap:anywhere}
+.ft-confirm label {display:block;font-size:14px;margin-top:16px}
+.ft-confirm input {display:block;width:100%;background:var(--input-bg);border-radius:10px;margin-top:7px;padding:10px}
+.ft-confirm .ft-actions {display:grid;grid-template-columns:1fr 1.32fr;gap:10px;margin-top:24px}
+.ft-confirm button {cursor:pointer}
+.ft-confirm .ft-actions button {min-height:44px;font-size:14px;font-weight:600;border-radius:12px;padding:8px}
+.ft-confirm .ft-cancel {border:1px solid var(--border-color)}
+.ft-confirm .ft-cancel:hover,.ft-confirm .ft-close:hover {background:var(--input-bg)}
+.ft-confirm .ft-accept {color:white;background:var(--accent)}
+.ft-confirm .ft-accept:disabled {opacity:.45;cursor:not-allowed}
+.ft-confirm .ft-accept:enabled:hover {filter:brightness(1.1)}
+.ft-confirm :focus-visible {outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:365px){.ft-confirm .ft-actions{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+ .ft-confirm[open]{animation:ft-arrive .16s ease-out}
+ @keyframes ft-arrive{from{opacity:0;transform:translateY(6px) scale(.985)}}
+}

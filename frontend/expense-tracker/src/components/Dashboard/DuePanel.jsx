@@ -1,3 +1,4 @@
+import { confirmAction } from '../../components/ConfirmAction';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../utils/axiosInstance';
@@ -49,8 +50,8 @@ export default function DuePanel({compact=false}){
   async function act(action,b,body){
     if(busy)return;
     const endpoint=url+'/'+b._id+'/'+b.revision;
-    if(action==='delete'&&!window.confirm('Delete '+b.name+' and its reminder history? Existing expenses will stay.'))return;
-    if(action==='pay'&&!window.confirm('Record '+money(b.cents)+' for '+b.name+' (due '+b.next+') as an expense today? This does not transfer money. Do not record it again if already entered.'))return;
+    if(action==='delete'&&!(await confirmAction('delete', 'Delete '+b.name+' and its reminder history? Existing expenses will stay.')))return;
+    if(action==='pay'&&!(await confirmAction('pay', 'Record '+money(b.cents)+' for '+b.name+' (due '+b.next+') as an expense today? This does not transfer money. Do not record it again if already entered.')))return;
     setBusy(true);setError('');setMessage('');
     try{
       if(action==='pay')await api.post(endpoint+'/pay');

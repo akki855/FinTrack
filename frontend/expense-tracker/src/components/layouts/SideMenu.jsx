@@ -1,3 +1,4 @@
+import { confirmAction } from '../../components/ConfirmAction';
 
 import React, { useContext } from 'react';
 import { SideMenuData } from '../../utils/data';
@@ -34,10 +35,8 @@ const SideMenu = ({ activeMenu, onMenuClick }) => {
     }
   };
 
-  const handleLogout = () => {
-  const confirmLogout = window.confirm(
-    'Are you sure you want to log out of FinTrack?'
-  );
+  const handleLogout = async () => {
+  const confirmLogout = await confirmAction('logout', 'You’ll need to sign in again to open your dashboard on this device.');
 
   if (!confirmLogout) return;
 
