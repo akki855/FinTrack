@@ -10,13 +10,51 @@ concurrency:
 jobs:
   maintenance:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
     env:
-      KEY: ${{ secrets.RETENTION_JOB_SECRET }}
+      API: https://fintrack-backend-futa.onrender.com
     steps:
-      - name: Run authenticated maintenance
-        if: env.KEY != ''
+      - name: Check job secret
+        shell: bash
+        env:
+          KEY: ${{ secrets.RETENTION_JOB_SECRET }}
         run: |
-          curl --fail --silent --show-error --max-time 180 --retry 1 --retry-delay 20 \
-            -H "Authorization: Bearer $KEY" -X POST \
-            https://fintrack-backend-futa.onrender.com/api/v1/auth/retention/run
+          if (( ${#KEY} < 32 )); then
+            echo "::error::RETENTION_JOB_SECRET is missing or too short"
+            exit 1
+          fi
+      - name: Wait for FinTrack health
+        shell: bash
+        run: |
+          set -euo pipefail
+          body=$(mktemp)
+          trap 'rm -f "$body"' EXIT
+          for attempt in {1..8}; do
+            status=$(curl -sS --connect-timeout 10 --max-time 25 -o "$body" -w '%{http_code}' "$API/api/health") || status=000
+            echo "Health attempt $attempt of 8, HTTP $status"
+            if [[ "$status" == 200 ]] && jq -e '.success == true' "$body" >/dev/null 2>&1; then
+              echo "Health check passed"
+              exit 0
+            fi
+            if [[ "$status" =~ ^4 && "$status" != 429 && "$status" != 408 ]]; then break; fi
+            if (( attempt < 8 )); then sleep 20; fi
+          done
+          echo "::error::Health check failed. Maintenance POST was not sent."
+          exit 1
+      - name: Run authenticated maintenance
+        shell: bash
+        env:
+          KEY: ${{ secrets.RETENTION_JOB_SECRET }}
+        run: |
+          set -euo pipefail
+          body=$(mktemp)
+          trap 'rm -f "$body"' EXIT
+          status=$(curl -sS --connect-timeout 15 --max-time 180 -o "$body" -w '%{http_code}' \
+            -H "Authorization: Bearer $KEY" -X POST "$API/api/v1/auth/retention/run") || status=000
+          echo "Maintenance HTTP $status"
+          if [[ "$status" == 200 ]] && jq -e '.errors == 0 and .skipped != true' "$body" >/dev/null 2>&1; then
+            echo '{"errors":0}'
+          else
+            echo "::error::Maintenance not confirmed. Check Render logs before retrying."
+            exit 1
+          fi
