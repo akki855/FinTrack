@@ -1,3 +1,4 @@
+import SessionGate from "./SessionGate";
 // const Demo = lazy(() => import('./pages/Demo.jsx'));
 // import { lazy, Suspense } from 'react';
 import { lazy, Suspense } from 'react';
@@ -38,6 +39,7 @@ const App = () => {
               <Route path="/demo" element={<Demo />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<SignUp />} />
+              <Route element={<SessionGate />}>
               <Route path="/home" element={<Home />} />
               <Route path="/dashboard" element={<Home />} />
               <Route path="/expense" element={<Expense />} />
@@ -46,6 +48,7 @@ const App = () => {
               <Route path="/profile" element={<Profile />} />
               <Route path="/data-management" element={<DataManagementPage />} />
               <Route path="/dues" element={<Dues />} />
+              </Route>
               <Route path="*" element={<Root />} />
             </Routes>
             </Suspense>
