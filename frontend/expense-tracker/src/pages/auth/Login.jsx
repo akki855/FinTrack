@@ -50,27 +50,13 @@ useEffect(() => {
     setError('');
     setBusy(true);
     try {
-      
-      // const { data } = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
-        
-      //   email: email.trim(), replaceCode,
-      //   password
-      // });
-
-
-      if (serverStatus !== 'ready') {
-    setServerStatus('checking');
-
-    const ready = await wakeServer();
-
-    if (!ready) {
+      setServerStatus('checking');
+      if (!await wakeServer()) {
         setServerStatus('failed');
         setError('Server is unavailable. Please try again.');
         return;
-    }
-
-    setServerStatus('ready');
-}
+      }
+      setServerStatus('ready');
       const { data } = await axiosInstance.post(
     API_PATHS.AUTH.LOGIN,
     {
@@ -142,7 +128,7 @@ useEffect(() => {
 
         <span>
             Starting FinTrack server. This may take
-            up to a minute. Please wait...
+            up to two minutes. Please wait...
         </span>
     </div>
 )}

@@ -19,7 +19,13 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
-// Server health check
+const mongoose = require('mongoose');
+function available(req, res, next) {
+  if (!req.app.locals.checkDB || mongoose.connection.readyState === 1) return next();
+  res.set({'Retry-After':'5', 'Cache-Control':'no-store'});
+  return res.status(503).json({success:false, message:'Database reconnecting. Please try again shortly.'});
+}
+app.use('/api', available);
 app.get('/api/health', (req, res) => {
     res.set('Cache-Control', 'no-store');
 
@@ -55,6 +61,10 @@ app.use((err,req,res,next)=>{
 if (require.main === module) {
   if (!process.env.MONGODB_URI || !process.env.JWT_SECRET) throw Error('Set MONGODB_URI and JWT_SECRET in backend/.env.');
   const port = process.env.PORT || 8000;
-  connectDB().then(()=>app.listen(port,()=>console.log('FinTrack API listening on port '+port)));
+  app.locals.checkDB = true;
+  app.listen(port, '0.0.0.0', () => {
+    console.log('FinTrack API listening on port '+port);
+    void connectDB();
+  });
 }
 module.exports=app;
